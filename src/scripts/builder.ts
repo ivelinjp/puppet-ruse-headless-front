@@ -29,14 +29,14 @@ export function initBuilder(): void {
     }
     const copy = hero.querySelector('.kt-hero-copy');
     if (copy) copy.textContent = input('heroDescription').value;
-    hero.style.setProperty('--kt-brand-navy', input('heroBackground').value);
+    hero.style.setProperty('--kt-hero-background', input('heroBackground').value);
     const eventTitle = card.querySelector('.kt-event-title');
     if (eventTitle) eventTitle.textContent = input('eventTitle').value || 'Примерно представление';
-    card.style.setProperty('--kt-color-surface', input('eventBackground').value);
+    card.style.setProperty('--kt-event-background', input('eventBackground').value);
     const noticeTitle = notice.querySelector('h2'), noticeText = notice.querySelector('p');
     if (noticeTitle) noticeTitle.textContent = input('noticeTitle').value || 'Съобщение';
     if (noticeText) noticeText.textContent = input('noticeText').value;
-    notice.style.setProperty('--kt-color-surface', input('noticeBackground').value);
+    notice.style.setProperty('--kt-notice-background', input('noticeBackground').value);
     const visible = input('noticeVisible');
     noticeWrap.hidden = visible instanceof HTMLInputElement && !visible.checked;
     preview.classList.toggle('builder-page--narrow', input('previewWidth').value === 'narrow');

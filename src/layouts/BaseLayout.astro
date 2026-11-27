@@ -10,6 +10,10 @@ const { title } = Astro.props;
     <meta name="viewport" content="width=device-width" />
     <meta name="robots" content="noindex, nofollow" />
     <title>{title} | Куклен театър – Русе</title>
+    <script>
+      import { applySavedDesign } from '../lib/design-settings';
+      applySavedDesign();
+    </script>
   </head>
   <body>
     <a class="kt-skip" href="#main">Към съдържанието</a>
