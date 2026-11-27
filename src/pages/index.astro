@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProgramHero from '../components/ProgramHero.astro';
-import ProgramNotice from '../components/ProgramNotice.astro';
 ---
 <BaseLayout title="Програма">
   <ProgramHero />
@@ -10,6 +9,14 @@ import ProgramNotice from '../components/ProgramNotice.astro';
       <div><p class="kt-section-kicker">На сцената</p><h2 id="upcoming-title">Предстоящи представления</h2></div>
       <span class="kt-label">Програма</span>
     </div>
-    <ProgramNotice title="Програмата все още не е свързана" message="Това е начален изглед. Представленията ще се появят тук, след като бъде проверена и свързана информацията от WordPress." />
+    <div class="kt-program-source">Данни от тестовата WordPress среда · Съдържанието е за преглед</div>
+    <div data-program aria-live="polite" aria-busy="true">
+      <p class="kt-program-message">Зареждаме програмата…</p>
+    </div>
+    <noscript><p class="kt-program-message">За зареждане на програмата е необходим JavaScript. Можете да посетите <a href="https://staging1.ijpweb.eu/">тестовата среда</a>.</p></noscript>
   </section>
 </BaseLayout>
+<script>
+  import { initProgram } from '../scripts/program';
+  initProgram();
+</script>

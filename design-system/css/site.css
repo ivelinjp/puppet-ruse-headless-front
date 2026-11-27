@@ -31,6 +31,14 @@
   .kt-program h1, .kt-program h2 { color: var(--kt-color-heading); font-weight: 800; line-height: 1.2; }
   .kt-section-heading h2 { font-size: var(--kt-text-h2); margin: 0; }
   .kt-label { padding: .45rem .8rem; border: 1px solid var(--kt-color-border); border-radius: var(--kt-radius); color: var(--kt-color-muted); font-size: .875rem; font-weight: 800; }
+  .kt-program-source { margin-bottom: 1rem; color: var(--kt-color-muted); font-size: .875rem; }
+  .kt-program-message, .kt-program-warning { padding: 1.25rem; border: 1px solid var(--kt-color-border); border-radius: var(--kt-radius); background: var(--kt-color-surface); }
+  .kt-program-warning { border-color: var(--kt-tone-lemon-border); background: var(--kt-tone-lemon-bg); color: var(--kt-tone-lemon-text); }
+  .kt-event-list { display: grid; gap: .75rem; padding: 0; margin: 0; list-style: none; }
+  .kt-event-card { display: grid; grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; border: 1px solid var(--kt-color-border); border-radius: var(--kt-radius); background: var(--kt-color-surface); }
+  .kt-event-date { font-size: 1rem; color: var(--kt-color-muted); }
+  .kt-event-title { margin: 0; color: var(--kt-color-heading); font-size: var(--kt-text-h4); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+  .kt-event-time { margin: .35rem 0 0; font-size: 1rem; }
   .kt-notice { display: flex; align-items: start; gap: 1.25rem; padding: clamp(1.5rem, 4vw, 2.5rem); background: var(--kt-color-surface); border: 1px solid var(--kt-color-border); border-radius: var(--kt-radius); box-shadow: var(--kt-shadow-soft); }
   .kt-notice-icon { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: var(--kt-tone-lemon-bg); color: var(--kt-brand-navy); font-size: 1.4rem; }
   .kt-notice h2 { margin: 0 0 .5rem; font-size: var(--kt-text-h4); }
@@ -38,4 +46,4 @@
   .kt-footer { border-top: 1px solid var(--kt-color-border); padding-block: 1.5rem; color: var(--kt-color-muted); font-size: .875rem; }
   .kt-footer span { color: var(--kt-brand-pink); padding-inline: .4rem; }
 }
-@media (max-width: 30rem) { .kt-notice { flex-direction: column; } .kt-header-inner { min-height: 0; } }
+@media (max-width: 30rem) { .kt-notice { flex-direction: column; } .kt-header-inner { min-height: 0; } .kt-event-card { grid-template-columns: minmax(0, 1fr); gap: .4rem; } }
