@@ -64,9 +64,11 @@ export function createEventCard(event: Performance | SitePerformance, href?: str
   const dateText = new Intl.DateTimeFormat('bg-BG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date);
   const dateEl = element('time', 'kt-event-date', dateText);
   dateEl.dateTime = event.date;
-  if (event.time) dateEl.append(element('span', 'kt-event-time', `от ${event.time} ч.`));
-  item.append(dateEl);
   const details = element('div', 'kt-event-details'), heading = element('h3', 'kt-event-title');
+  const dateTime = element('div', 'kt-event-datetime');
+  dateTime.append(dateEl);
+  if (event.time) dateTime.append(element('span', 'kt-event-time', `от ${event.time} ч.`));
+  details.append(dateTime);
   if (href) { const link = element('a', '', plainTitle(event.title)); link.href = href; heading.append(link); }
   else heading.textContent = plainTitle(event.title);
   details.append(heading);

@@ -262,7 +262,8 @@ export function initSiteDetails(): void {
       document.title = `${title} | Куклен театър – Русе`;
       const content = node('article', 'kt-editorial');
       const image = thumbnail(row);
-      if (image) { const img = node('img', 'kt-detail-image'); img.src = image.src; img.alt = image.alt; img.width = 900; img.height = 600; content.append(img); }
+      let datesPanel: HTMLElement | null = null;
+      if (image && resource !== 'spektakli') { const img = node('img', 'kt-detail-image'); img.src = image.src; img.alt = image.alt; img.width = 900; img.height = 600; content.append(img); }
       if (resource === 'programa') {
         const event = normalizePerformance(row);
         if (event) {
@@ -285,11 +286,21 @@ export function initSiteDetails(): void {
           }
         }
         if (resource === 'spektakli') {
-          const acf = object(row.acf), meta = node('div', 'kt-production-meta');
-          if (typeof acf.age === 'number' && Number.isFinite(acf.age) && acf.age >= 0) meta.append(node('span', '', `За деца ${acf.age}+`));
-          if (typeof acf.duration === 'number' && Number.isFinite(acf.duration) && acf.duration > 0) meta.append(node('span', '', `${acf.duration} мин.`));
-          if (typeof acf.spectacle_avtor === 'string' && acf.spectacle_avtor.trim()) meta.append(node('span', '', acf.spectacle_avtor.trim()));
-          if (meta.children.length) content.append(meta);
+          const acf = object(row.acf), hero = heroTitle?.closest<HTMLElement>('.kt-hero-inner');
+          if (hero && heroTitle) {
+            const copy = node('div', 'kt-production-hero-copy');
+            const existingLead = hero.querySelector('.kt-hero-copy');
+            if (existingLead) existingLead.remove();
+            copy.append(node('p', 'kt-production-eyebrow', 'На нашата сцена'), heroTitle);
+            if (typeof acf.spectacle_avtor === 'string' && acf.spectacle_avtor.trim()) copy.append(node('p', 'kt-production-author', plain(acf.spectacle_avtor)));
+            const meta = node('div', 'kt-production-meta');
+            if (typeof acf.age === 'number' && Number.isFinite(acf.age) && acf.age >= 0) meta.append(node('span', '', `За деца ${acf.age}+`));
+            if (typeof acf.duration === 'number' && Number.isFinite(acf.duration) && acf.duration > 0) meta.append(node('span', '', `${acf.duration} мин.`));
+            if (meta.children.length) copy.append(meta);
+            hero.classList.add('kt-production-hero'); hero.append(copy);
+            if (image) { const img = node('img', 'kt-production-poster'); img.src = image.src; img.alt = image.alt || `Плакат на ${title}`; img.width = 320; img.height = 450; hero.append(img); }
+          }
+          content.append(node('p', 'kt-production-kicker', 'Отвъд плаката'), node('h2', '', 'За спектакъла'));
         }
         content.append(safeRich(rendered(row.content)));
         if (resource === 'spektakli') {
@@ -300,6 +311,17 @@ export function initSiteDetails(): void {
             const section = node('section', 'kt-production-section');
             section.append(node('h2', '', label), safeRich(value)); content.append(section);
           }
+          const gallery = object(acf.photo_gallery).gallery;
+          const photos = Array.isArray(gallery) ? gallery.flat(2).map(object) : [];
+          const grid = node('div', 'kt-production-gallery');
+          for (const [index, photo] of photos.entries()) {
+            const full = safeUrl(photo.full_image_url, false), thumb = safeUrl(photo.thumbnail_image_url, false);
+            if (!full) continue;
+            const link = node('a'); link.href = full; link.setAttribute('aria-label', `Снимка ${index + 1} от спектакъла`);
+            const img = node('img'); img.src = thumb || full; img.alt = ''; img.loading = 'lazy'; img.width = 300; img.height = 200;
+            link.append(img); grid.append(link);
+          }
+          if (grid.children.length) { const section = node('section', 'kt-production-section'); section.append(node('h2', '', 'Снимки от спектакъла'), grid); content.append(section); }
           const video = safeUrl(acf['spectacle-youtube'], true);
           if (video) {
             const url = new URL(video);
@@ -310,7 +332,7 @@ export function initSiteDetails(): void {
           }
           const related = Array.isArray(acf.related_programa) ? acf.related_programa.filter((value): value is number => Number.isSafeInteger(value) && value > 0).slice(0, 100) : [];
           if (related.length) {
-            const section = node('section', 'kt-production-section');
+            const section = node('section', 'kt-production-dates');
             section.append(node('h2', '', 'Предстоящи представления'));
             try {
               const response = await get('programa', { include: related.join(','), per_page: '100', _fields: 'id,title,acf' });
@@ -322,14 +344,15 @@ export function initSiteDetails(): void {
                 section.append(list);
               } else section.append(node('p', '', 'Няма обявени предстоящи представления.'));
             } catch { section.append(node('p', '', 'Датите временно не могат да бъдат заредени.')); }
-            content.append(section);
+            datesPanel = section;
           }
         }
       }
       if (!content.textContent?.trim()) content.append(node('p', 'kt-program-message', 'Няма наличен текст.'));
       const backLinks: Record<Resource, [string, string]> = { posts: ['Към всички новини', '/новини/'], spektakli: ['Към всички спектакли', '/спектакли/'], programa: ['Към програмата', '/програма/'], ekip: ['Към екипа', '/екип/'], sponsors: ['Към партньорите', '/sponsors/'] };
       const back = node('a', 'kt-text-link', backLinks[resource][0]); back.href = backLinks[resource][1];
-      target.replaceChildren(back, content);
+      if (resource === 'spektakli') { const layout = node('div', 'kt-production-layout'); layout.append(content); if (datesPanel) layout.append(datesPanel); target.replaceChildren(back, layout); }
+      else target.replaceChildren(back, content);
     } catch { errorMessage(target, `${origin}/`); }
   });
 }
