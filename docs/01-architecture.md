@@ -45,3 +45,23 @@ BaseLayout: lang, head, SEO, theme initialization, skip link, landmarks, гло�
 
 ## Безопасност и операционни правила
 Публични данни чрез read-only заявки. Credentials само server environment, никога PUBLIC_* или browser bundle. Allowlist протоколи/домейни, validate JSON, sanitize HTML на сървъра, CSP след проверка на embeds, ограничени upstream timeouts. Форми: server validation, spam/rate limits, CSRF според архитектурата, privacy/consent. Не извличай лични клиентски данни за fixtures. Preview и production разделени. Deployment с rollback и проверка на WordPress unaffected.
+
+## Уточнение: платформено независима компонентна библиотека
+Следващата структура има предимство пред първоначалното предложение за местоположение на споделени стилове и интеракции. Точните build entry points се определят след Phase 0.
+```text
+design-system/
+  css/                  # tokens, themes, base, typography, components, editorial, print
+  js/                   # portable modules; TS source допустим, export като JS
+  icons/
+templates/
+  html/                 # standalone pages
+  partials/             # component HTML examples
+src/
+  components/           # Astro adapters / typed composition
+  layouts/
+  pages/
+  lib/                  # data/domain/SEO
+docs/
+reference/              # historical starter references, not second live token source
+```
+CSS/JS shared package → Astro adapters, standalone HTML, WordPress embeds. Глобални base/reset само в standalone/site entry; scoped embed entry за чужд документ. Astro-only layouts, routing, data loaders и server actions остават в src/. Подробности в [08](08-html-portability.md).

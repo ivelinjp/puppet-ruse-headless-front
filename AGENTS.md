@@ -18,3 +18,9 @@
 1. Провери repo, git status, налични инструменти, Novamira MCP `novamira-staging1-ijpweb` на `https://staging1.ijpweb.eu/wp-json/mcp/novamira`, Hostinger и достъпа до файловете на двата плъгина. Не записвай credentials. Не изпълнявай write инструменти.
 2. Провери REST routes, CPT/taxonomies, ACF, snippets, Entase синхронизация, SEO, redirects, аналитика, cookie consent и PWA. Съпостави с историческите файлове и V15. Документирай проверени факти, липси и разминавания.
 3. Представи `docs/wordpress-audit.md`, реален data model, компонентен инвентар и архитектурни решения, план и блокери. Изчакай разрешение за имплементация. Не deploy-вай автоматично.
+
+## HTML-first и преносимост (задължително)
+- Astro е потребител на общата Puppetruse Design System, не нейна зависимост. Основните компоненти имат семантичен HTML договор, споделени класове с префикс kt-, CSS токени и framework-independent поведение.
+- Поддържай чисти HTML шаблони и partials за прототипи, кампании, WordPress/PHP/Elementor, widgets и PWA. Не създавай независими копия на дизайн системата. Генерирай HTML примерите от общ източник, когато е практично.
+- Преносимият CSS не трябва да изисква Astro scoped атрибути, Tailwind build на приемащата платформа или клиентски framework. Предвиди готови CSS/JS assets и scoped embed вариант без глобален reset. Интеракциите използват native HTML и идемпотентно vanilla JS/TS и са съвместими с CSP.
+- Прочети и `docs/08-html-portability.md` преди проектиране или промяна на компоненти. Приемането на /ui/ включва проверка на Astro и чист HTML варианти със същите ресурси.

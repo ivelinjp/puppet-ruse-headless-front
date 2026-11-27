@@ -151,3 +151,11 @@ Lightbox behavior: default image link works without JS; JS enhancement validates
 
 ## 3.9 Component catalog /ui/
 Private or protected/noindex. Each group has anchor navigation, token swatches, real and synthetic edge fixtures explicitly labeled, visual states, side-by-side light/dark, configurable container widths, keyboard/zoom testing, code sample and props. Keep same source component imported from src, never duplicate visual markup in showcase. Include program with two times, full hero with long title/no poster/no cover, ticket states, gallery 1–9 cols, WP floats and captions, tables, forms, FAQ, video consent, print. Show status `reference / implemented / reviewed / approved` per component. Acceptance: desktop and narrow screenshots, no overflow at 320px, accessibility checklist, build, source mapping. No claim of approval without user review.
+
+## Допълнителен задължителен контракт: HTML portability
+За всички подходящи primitives, brand, media, editorial и theatre presentation components документирай:
+- canonical HTML markup, kt-* classes, data hooks, ARIA attributes и CSS tokens;
+- Astro props/slots mapping и чист HTML пример със същия DOM контракт;
+- минимални assets, JS initialization/cleanup, no-JS fallback и embed ограничения;
+- variants/states, responsive container behavior, light/dark, keyboard и missing data.
+Astro компонентите са типизирани adapters/compositions, а не единственият начин за използване на визуалния слой. Не изисквай Astro-specific DOM attributes или runtime за основната функционалност. Сървърни данни, билети, персонални действия и форми изискват реални integration contracts; статичните примери са ясно обозначени fixtures, не фалшива функционалност. /ui/ предоставя HTML copy/export и Astro usage за подходящите компоненти. Избягвай ръчно разминаващи се копия; предпочитай автоматично извличане/рендериране на примери от canonical markup или fixtures и parity tests. Виж [08](08-html-portability.md).

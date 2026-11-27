@@ -49,3 +49,6 @@ Akrobat Regular 400, ExtraBold 800. V15 съдържа други weights, ко�
 
 ## CSS организация
 Tailwind 4 е предпочитан, провери реалната версия. Един reset (Preflight + минимални overrides), не Hello reset върху Preflight. Декларирай cascade layers в index: theme, base, content, components, utilities; компонентните стилове изрично в components ако utilities трябва да ги надделяват. Не забравяй, че unlayered CSS има предимство над нормалните layered декларации. @import преди обикновени правила; провери build order. Tailwind theme mappings към --kt-* (при v4 @theme inline когато е необходимо); не дублирай стойности. Scoped CSS за конкретен компонент, global за tokens/base и динамичния WordPress HTML. CSS logical properties. Print отделно.
+
+## Преносими стилове
+Основните компоненти използват семантични класове kt-* и споделени CSS файлове. Не разчитай на Astro-generated scope attributes за тях. Scoped CSS е допустим за Astro-only композиции. Tailwind остава build инструмент; standalone HTML получава компилирани assets. Поддържай пълен standalone stylesheet и отделен scoped embed stylesheet без глобален reset; темите и токените трябва да работят и върху embed root. Един източник на токени; reference/tokens.css е стартова референция, не паралелна production система. Виж [08](08-html-portability.md).

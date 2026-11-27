@@ -38,3 +38,15 @@ Design and data can proceed in parallel after audit. No all-page build before co
 | performance | measure LCP/INP/CLS (targets <=2.5s/200ms/0.1 at p75 in field when available); reserve image space; no unnecessary JS |
 
 Use automated typecheck/build/unit tests for dates/URLs/normalization/tickets, component screenshots, browser E2E keyboard/navigation, axe or equivalent plus manual review. Automated checks do not establish WCAG compliance. Validate WCAG 2.2 AA (text contrast 4.5:1 normal, 3:1 large, non-text 3:1 when applicable, target-size rules). Target 44 CSS px as project usability goal, not universal WCAG AA requirement. Test actual Akrobat. Measure real content, not just fixtures. Document failures and unresolved blockers.
+
+## Допълнителни gates за HTML-first
+Phase 1: избери shared CSS/JS entry points, standalone и scoped embed builds; провери еднакви tokens в Astro и HTML. Phase 2: за всеки подходящ компонент /ui/ показва Astro usage и HTML пример; създай standalone page/partials export и parity tests. Phase 4: проверка на HTML output без Astro runtime за статичния presentation слой; dynamic ticket data се проверява отделно. Phase 7: проверка на вграждане в WordPress тестова среда само след разрешение.
+| Тест | Критерий |
+|---|---|
+| Standalone HTML през прост HTTP server | CSS/JS assets работят без Astro server и Tailwind compiler |
+| Astro vs HTML | еднакъв markup contract, tokens, variants, responsive и focus |
+| Embed в host с конфликтни стилове | няма глобален reset или leakage; документирани host ограничения |
+| Multiple instances / re-init | уникални IDs, без двойни listeners, cleanup |
+| JS disabled | основното съдържание и native links/controls работят |
+| Export paths/CSP | относителни assets, без необявени runtime зависимости или inline handlers |
+| Dynamic features | fixtures ясно обозначени; реални API/auth/consent зависимости документирани |
