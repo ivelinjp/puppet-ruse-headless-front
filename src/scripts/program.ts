@@ -37,6 +37,19 @@ function plainTitle(html: string): string {
   return area.value.trim();
 }
 
+export function createEventCard(event: Performance): HTMLLIElement {
+  const item = element('li', 'kt-event-card');
+  const date = new Date(`${event.date}T12:00:00Z`);
+  const dateText = new Intl.DateTimeFormat('bg-BG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+  const dateEl = element('time', 'kt-event-date', dateText);
+  dateEl.dateTime = event.date;
+  const details = element('div', 'kt-event-details');
+  details.append(element('h3', 'kt-event-title', plainTitle(event.title)));
+  details.append(element('p', 'kt-event-time', event.time ? `${event.time} ч.` : 'Часът не е посочен'));
+  item.append(dateEl, details);
+  return item;
+}
+
 export async function initProgram(): Promise<void> {
   const root = document.querySelector<HTMLElement>('[data-program]');
   if (!root) return;
@@ -51,16 +64,7 @@ export async function initProgram(): Promise<void> {
     } else {
       const list = element('ul', 'kt-event-list');
       for (const event of upcoming) {
-        const item = element('li', 'kt-event-card');
-        const date = new Date(`${event.date}T12:00:00Z`);
-        const dateText = new Intl.DateTimeFormat('bg-BG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
-        const dateEl = element('time', 'kt-event-date', dateText);
-        dateEl.dateTime = event.date;
-        const details = element('div', 'kt-event-details');
-        details.append(element('h3', 'kt-event-title', plainTitle(event.title)));
-        details.append(element('p', 'kt-event-time', event.time ? `${event.time} ч.` : 'Часът не е посочен'));
-        item.append(dateEl, details);
-        list.append(item);
+        list.append(createEventCard(event));
       }
       root.append(list);
     }
