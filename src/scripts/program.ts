@@ -37,14 +37,17 @@ function plainTitle(html: string): string {
   return area.value.trim();
 }
 
-export function createEventCard(event: Performance): HTMLLIElement {
+export function createEventCard(event: Performance, href?: string): HTMLLIElement {
   const item = element('li', 'kt-event-card');
   const date = new Date(`${event.date}T12:00:00Z`);
   const dateText = new Intl.DateTimeFormat('bg-BG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
   const dateEl = element('time', 'kt-event-date', dateText);
   dateEl.dateTime = event.date;
   const details = element('div', 'kt-event-details');
-  details.append(element('h3', 'kt-event-title', plainTitle(event.title)));
+  const heading = element('h3', 'kt-event-title');
+  if (href) { const link = element('a', '', plainTitle(event.title)); link.href = href; heading.append(link); }
+  else heading.textContent = plainTitle(event.title);
+  details.append(heading);
   details.append(element('p', 'kt-event-time', event.time ? `${event.time} ч.` : 'Часът не е посочен'));
   item.append(dateEl, details);
   return item;
@@ -63,8 +66,10 @@ export async function initProgram(): Promise<void> {
       root.append(element('p', 'kt-program-message', skipped ? 'Няма други представления с разпозната дата.' : 'Няма предстоящи представления в получената програма.'));
     } else {
       const list = element('ul', 'kt-event-list');
-      for (const event of upcoming) {
-        list.append(createEventCard(event));
+      const limit = Number(root.dataset.limit);
+      const visible = Number.isInteger(limit) && limit > 0 ? upcoming.slice(0, limit) : upcoming;
+      for (const event of visible) {
+        list.append(createEventCard(event, `/програма/представление/?id=${event.id}`));
       }
       root.append(list);
     }

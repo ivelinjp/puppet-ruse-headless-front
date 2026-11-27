@@ -1,11 +1,11 @@
 ---
-interface Props { titleId?: string }
-const { titleId = 'program-title' } = Astro.props;
+interface Props { titleId?: string; title?: string; eyebrow?: string; description?: string }
+const { titleId = 'program-title', title = 'Програма', eyebrow = 'Куклен театър – Русе', description = 'Истории, които оживяват на сцената.' } = Astro.props;
 ---
 <section class="kt-hero" aria-labelledby={titleId} data-component="program-hero">
   <div class="kt-container kt-hero-inner">
-    <p class="kt-eyebrow">Куклен театър – Русе</p>
-    <h1 id={titleId}>Програма<span class="kt-title-dot">.</span></h1>
-    <p class="kt-hero-copy">Истории, които оживяват на сцената.</p>
+    <p class="kt-eyebrow">{eyebrow}</p>
+    <h1 id={titleId}>{title}<span class="kt-title-dot">.</span></h1>
+    <p class="kt-hero-copy">{description}</p>
   </div>
 </section>

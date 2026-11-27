@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProgramHero from '../components/ProgramHero.astro';
+import { sitePages, type SitePage } from '../lib/site-pages';
+
+export function getStaticPaths() {
+  return sitePages.map(page => ({ params: { slug: page.path }, props: { page } }));
+}
+interface Props { page: SitePage }
+const { page } = Astro.props;
+const original = page.pageId ? `https://staging1.ijpweb.eu/?page_id=${page.pageId}` : `https://staging1.ijpweb.eu/${page.path}/`;
+---
+<BaseLayout title={page.title}>
+  <ProgramHero title={page.title} description={page.lead} />
+  <section class="kt-section kt-container" aria-label={page.title}>
+    {page.kind === 'program' && <><div class="kt-section-top"><div><p class="kt-section-kicker">На сцената</p><h2>Предстоящи представления</h2></div><span class="kt-label">Програма</span></div><div data-program aria-live="polite" aria-busy="true"><p class="kt-program-message">Зареждаме програмата…</p></div></>}
+    {page.kind === 'collection' && <><div class="kt-section-top"><div><p class="kt-section-kicker">Куклен театър – Русе</p><h2>{page.title}</h2></div></div><div data-site-feed data-resource={page.resource} data-limit="12" data-pagination="true" aria-live="polite"><p class="kt-program-message">Зареждаме съдържанието…</p></div></>}
+    {page.kind === 'editorial' && <div class="kt-editorial" data-site-page={page.pageId} data-video-list={page.path === 'видео' ? 'true' : undefined} aria-live="polite"><p class="kt-program-message">Зареждаме съдържанието…</p></div>}
+    {page.kind === 'detail' && <div data-site-detail={page.resource} aria-live="polite"><p class="kt-program-message">Зареждаме съдържанието…</p></div>}
+    <noscript><p>За съдържанието от WordPress е необходим JavaScript. <a href={original}>Отворете оригиналната страница в staging</a>.</p></noscript>
+  </section>
+</BaseLayout>
+<script>
+  import { initProgram } from '../scripts/program';
+  import { initSiteFeeds, initSitePages, initSiteDetails } from '../scripts/site-content';
+  initProgram();
+  initSiteFeeds();
+  initSitePages();
+  initSiteDetails();
+</script>

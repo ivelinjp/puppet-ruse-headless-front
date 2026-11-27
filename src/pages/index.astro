@@ -1,22 +1,37 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProgramHero from '../components/ProgramHero.astro';
 ---
-<BaseLayout title="Програма">
-  <ProgramHero />
-  <section class="kt-program kt-container" aria-labelledby="upcoming-title">
-    <div class="kt-section-heading">
-      <div><p class="kt-section-kicker">На сцената</p><h2 id="upcoming-title">Предстоящи представления</h2></div>
-      <span class="kt-label">Програма</span>
+<BaseLayout title="Начало">
+  <section class="kt-welcome" aria-labelledby="welcome-title">
+    <img class="kt-welcome-image" src="https://staging1.ijpweb.eu/wp-content/uploads/2023/11/magichnata-nosh-predi-koleda-trailer_snapshot-1536x864.jpg.webp" alt="" fetchpriority="high" />
+    <div class="kt-container kt-welcome-inner">
+      <p class="kt-welcome-eyebrow"><span aria-hidden="true"></span> Куклен театър – Русе</p>
+      <h1 id="welcome-title">Тук историите<br />оживяват<span>.</span></h1>
+      <p>Добре дошли в театъра — място за въображение, срещи и споделени чудеса.</p>
+      <div class="kt-actions"><a class="kt-button kt-button-primary" href="/програма/">Виж програмата</a><a class="kt-button kt-button-outline" href="/спектакли/">Нашите спектакли</a></div>
     </div>
-    <div class="kt-program-source">Данни от тестовата WordPress среда · Съдържанието е за преглед</div>
-    <div data-program aria-live="polite" aria-busy="true">
-      <p class="kt-program-message">Зареждаме програмата…</p>
-    </div>
-    <noscript><p class="kt-program-message">За зареждане на програмата е необходим JavaScript. Можете да посетите <a href="https://staging1.ijpweb.eu/">тестовата среда</a>.</p></noscript>
+    <div class="kt-welcome-caption" aria-hidden="true">ВЪОБРАЖЕНИЕ ЗА ВСИЧКИ ВЪЗРАСТИ</div>
   </section>
+  <section class="kt-shortcuts kt-container" aria-label="Полезна информация">
+    <a href="/програма/"><span class="kt-shortcut-icon" aria-hidden="true">✳</span><span><strong>Месечна програма</strong><small>Открийте следващото представление</small></span></a>
+    <a href="/за-вас/"><span class="kt-shortcut-icon kt-shortcut-pink" aria-hidden="true">♥</span><span><strong>Преди посещението</strong><small>Полезна информация за зрители</small></span></a>
+    <a href="/контакти/"><span class="kt-shortcut-icon kt-shortcut-blue" aria-hidden="true">✦</span><span><strong>Билетна каса</strong><small>Контакти и информация</small></span></a>
+  </section>
+  <section class="kt-section kt-container" aria-labelledby="upcoming-title">
+    <div class="kt-section-top"><div><p class="kt-section-kicker">На сцената</p><h2 id="upcoming-title">Предстои в театъра</h2><p>Изберете следващата история, която ще преживеем заедно.</p></div><a class="kt-text-link" href="/програма/">Цялата програма</a></div>
+    <div data-program data-limit="4" aria-live="polite" aria-busy="true"><p class="kt-program-message">Зареждаме програмата…</p></div>
+    <noscript><p>Програмата се зарежда с JavaScript. <a href="https://staging1.ijpweb.eu/програма/">Виж програмата в staging</a>.</p></noscript>
+  </section>
+  <section class="kt-story"><div class="kt-container kt-story-inner"><div><p class="kt-section-kicker">Нашият театър</p><h2>Малка сцена.<br /><em>Големи светове.</em></h2></div><div><p>От първата среща със сцената до историите, които помним дълго — театърът събира поколения около въображението.</p><a class="kt-text-link" href="/за-нас/история/">Научете за нас</a></div></div></section>
+  <section class="kt-section kt-container" aria-labelledby="news-title">
+    <div class="kt-section-top"><div><p class="kt-section-kicker">От театъра</p><h2 id="news-title">Последни новини</h2><p>Всичко ново около сцената и хората зад нея.</p></div><a class="kt-text-link" href="/новини/">Всички новини</a></div>
+    <div data-site-feed data-resource="posts" data-limit="3" aria-live="polite"><p class="kt-program-message">Зареждаме новините…</p></div>
+  </section>
+  <section class="kt-section kt-section-soft"><div class="kt-container"><div class="kt-section-top"><div><p class="kt-section-kicker">Изберете история</p><h2>Нашите спектакли</h2><p>За любопитни деца и пораснали мечтатели.</p></div><a class="kt-text-link" href="/спектакли/">Виж всички</a></div><div data-site-feed data-resource="spektakli" data-limit="4" aria-live="polite"><p class="kt-program-message">Зареждаме спектаклите…</p></div></div></section>
 </BaseLayout>
 <script>
   import { initProgram } from '../scripts/program';
+  import { initSiteFeeds } from '../scripts/site-content';
   initProgram();
+  initSiteFeeds();
 </script>
