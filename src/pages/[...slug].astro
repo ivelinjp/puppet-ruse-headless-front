@@ -26,7 +26,9 @@ const original = page.pageId ? `https://staging1.ijpweb.eu/?page_id=${page.pageI
 </BaseLayout>
 <script>
   import { initProgram } from '../scripts/program';
+  import { initGallery } from '../scripts/gallery';
   import { initSiteFeeds, initSitePages, initSiteDetails, initSiteVideos } from '../scripts/site-content';
+  initGallery();
   initProgram();
   initSiteFeeds();
   initSitePages();

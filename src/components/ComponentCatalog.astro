@@ -6,31 +6,80 @@ import HomeShortcut from './HomeShortcut.astro';
 import '../styles/component-catalog.css';
 ---
 <section class="kt-catalog kt-container" aria-labelledby="catalog-title">
-  <p class="kt-catalog-kicker">Дизайн система</p>
-  <h1 id="catalog-title">Библиотека с компоненти</h1>
-  <p class="kt-catalog-lead">Общите елементи и брандови стилове, използвани в сайта.</p>
-  <section class="kt-catalog-block" aria-labelledby="brand-title">
-    <h2 id="brand-title">Бранд</h2>
-    <div class="kt-catalog-logo"><img src="https://staging1.ijpweb.eu/wp-content/uploads/2025/11/kuklen-teatar-ruse-state-puppet-theatre-ruse-logo-horizontal.svg" alt="Държавен куклен театър Русе" width="240" height="90" /></div>
-    <div class="kt-swatches"><div><span style="background:#0b0049"></span>Тъмносиньо</div><div><span style="background:#ffb700"></span>Жълто</div><div><span style="background:#ff8c00"></span>Оранжево</div><div><span style="background:#db006c"></span>Розово</div><div><span style="background:#5c0079"></span>Лилаво</div></div>
+  <p class="kt-catalog-kicker">Puppetruse · дизайн система</p>
+  <h1 id="catalog-title">Дизайн система</h1>
+  <p class="kt-catalog-lead">Компонентите на сайта, показани с примерни данни и същите споделени стилове.</p>
+  <nav class="kt-catalog-nav" aria-label="Съдържание на каталога"><a href="#atomic">Atomic Design</a><a href="#foundations">Основи</a><a href="#programme">Програма</a><a href="#production">Спектакъл</a><a href="#dates">Дати и билети</a><a href="#personal-news">Лични списъци и новини</a><a href="#states">Състояния</a></nav>
+
+  <section class="kt-catalog-block" id="atomic" aria-labelledby="atomic-title">
+    <h2 id="atomic-title">Дизайнът на атомен език</h2><p>Малките визуални елементи се съчетават в компоненти, шаблони и страници.</p>
+    <div class="kt-catalog-cards">
+      <article><strong>01 · Атоми</strong><p>Цвят, текст, икона, бутон, поле, етикет и изображение.</p></article>
+      <article><strong>02 · Молекули</strong><p>Търсене, дата с час и ред за билет.</p></article>
+      <article><strong>03 · Организми</strong><p>Картичка, група по ден, hero и панел с дати.</p></article>
+      <article><strong>04 · Шаблони</strong><p>Програма, спектакъл, новини и статия.</p></article>
+      <article><strong>05 · Страници</strong><p>Шаблони с действително съдържание от WordPress.</p></article>
+    </div>
   </section>
-  <section class="kt-catalog-block" aria-labelledby="type-title"><h2 id="type-title">Типография и действия</h2><div class="kt-catalog-surface"><h3>Заглавие на раздел</h3><p>Текст за събитие, страница или новина от театъра.</p><a class="kt-outline-link" href="/програма/">Към програмата</a></div></section>
-  <section class="kt-catalog-block" aria-labelledby="hero-example"><h2 id="hero-example">Заглавна секция</h2><ProgramHero titleId="catalog-hero-title" headingLevel="h3" /></section>
-  <section class="kt-catalog-block" aria-labelledby="shortcut-example"><h2 id="shortcut-example">Бърза връзка</h2><div class="kt-catalog-grid"><HomeShortcut href="/програма/" title="Месечна програма" description="Виж програмата" variant="program" /></div></section>
-  <section class="kt-catalog-block" aria-labelledby="filters-example"><h2 id="filters-example">Филтри и търсене</h2><ProgramFilters idPrefix="catalog-program" /></section>
-  <section class="kt-catalog-block" aria-labelledby="event-example"><h2 id="event-example">Картичка на представление</h2><p>Примерен запис, не реална билетна информация.</p><ul class="kt-event-list" data-catalog-event></ul><noscript><p>Примерът се показва при включен JavaScript.</p></noscript></section>
-  <section class="kt-catalog-block" aria-labelledby="card-example"><h2 id="card-example">Картичка за съдържание</h2><p>Общ визуален договор за новини, спектакли, екип и партньори.</p><div class="kt-content-grid kt-catalog-grid" data-catalog-content></div></section>
-  <section class="kt-catalog-block" aria-labelledby="date-example"><h2 id="date-example">Дата в спектакъл</h2><p>Примерна дата и бележка, без билетна информация.</p><div class="kt-production-dates"><ul class="kt-date-slot-list" data-catalog-date></ul></div></section>
-  <section class="kt-catalog-block" aria-labelledby="detail-example"><h2 id="detail-example">Шаблон на спектакъл</h2><p>Hero с плакат и данни, описание, галерия и предстоящи дати.</p><a class="kt-outline-link" href="/спектакли/детайли/?id=3910">Преглед на „Мечо Пух“</a></section>
-  <section class="kt-catalog-block" aria-labelledby="notice-example"><h2 id="notice-example">Съобщение</h2><ProgramNotice title="Важна информация" message="Това е пример за съобщение към посетителите." /></section>
-  <p class="kt-catalog-note">Компонентите използват общите класове и стилове на сайта. <a href="/html/program-notice.html">Самостоятелен HTML пример</a></p>
+  <section class="kt-catalog-block" id="foundations" aria-labelledby="foundation-title">
+    <h2 id="foundation-title">Основи</h2><p>Цветове, типография, бутони и значки. Изберете тема от навигацията.</p>
+    <div class="kt-catalog-logo"><img src="https://staging1.ijpweb.eu/wp-content/uploads/2025/11/kuklen-teatar-ruse-state-puppet-theatre-ruse-logo-horizontal.svg" alt="Държавен куклен театър Русе" width="240" height="90" /></div>
+    <div class="kt-swatches"><div><span style="background:#0b0049"></span>Тъмносиньо</div><div><span style="background:#ffb700"></span>Жълто</div><div><span style="background:#ff8c00"></span>Оранжево</div><div><span style="background:#db006c"></span>Розово</div><div><span style="background:#5c0079"></span>Лилаво</div><div><span style="background:var(--kt-color-text)"></span>Текст</div><div><span style="background:var(--kt-color-canvas)"></span>Фон</div><div><span style="background:var(--kt-color-surface)"></span>Повърхност</div><div><span style="background:var(--kt-color-border)"></span>Рамка</div></div>
+    <div class="kt-catalog-surface"><h3>Заглавие на компонент</h3><p>Основен текст за описание на спектакъл или новина.</p><div class="kt-catalog-actions"><a class="kt-ticket-action" href="#dates">Билети</a><a class="kt-event-more" href="#programme">Повече</a><span class="kt-ticket-state">Разпродадено</span><span class="kt-production-meta"><span>7+ години</span><span>70 мин.</span></span></div></div>
+  </section>
+  <section class="kt-catalog-block" id="programme" aria-labelledby="programme-title">
+    <h2 id="programme-title">Програма</h2><p>Контроли, търсене, група по ден и картички с афиш или заместител.</p>
+    <ProgramHero titleId="catalog-hero-title" headingLevel="h3" /><ProgramFilters idPrefix="catalog-program" />
+    <div data-catalog-days></div><ul class="kt-event-list" data-catalog-events></ul>
+    <p><a class="kt-text-link" href="/програма/">Отвори програмата</a></p>
+  </section>
+  <section class="kt-catalog-block" id="production" aria-labelledby="production-title">
+    <h2 id="production-title">Спектакъл</h2><p>Hero с плакат, описание, екип, видео, галерия и панел с дати.</p>
+    <ProgramHero titleId="catalog-production-title" title="Мечо Пух" headingLevel="h3" /><nav class="kt-detail-actions" aria-label="Примерни действия за спектакъл"><a class="kt-ticket-action" href="#dates">Към датите</a><a class="kt-event-more" href="#demo-photos">Галерия</a><a class="kt-event-more" href="/спектакли/детайли/?id=3910">Към спектакъла</a></nav><div class="kt-catalog-cards"><article><h3>Описание и екип</h3><p>История за приятелството и хората, които я създават.</p><a class="kt-event-more" href="/спектакли/детайли/?id=3910">Към спектакъла</a></article><article><h3>Видео и галерия</h3><p>Снимки и видео от публичните данни на спектакъла.</p><div class="kt-production-gallery" id="demo-photos"><a href="https://staging1.ijpweb.eu/wp-content/uploads/2023/08/mecho-puh-photo-dimitar-mitev-_omi1067.jpg" aria-label="Примерна снимка от спектакъла"><img src="https://staging1.ijpweb.eu/wp-content/uploads/2023/08/mecho-puh-photo-dimitar-mitev-_omi1067-300x202.jpg" alt="" width="300" height="202" loading="lazy" /></a></div><a class="kt-event-more" href="/видео/">Към видеата</a></article></div>
+    <div class="kt-catalog-grid"><HomeShortcut href="/програма/" title="Месечна програма" description="Виж програмата" variant="program" /></div>
+  </section>
+  <section class="kt-catalog-block" id="dates" aria-labelledby="dates-title">
+    <h2 id="dates-title">Дати и билети</h2><p>Демонстрация на връзка, разпродадено, билети на каса, непотвърдена връзка и минало представление. Данните тук са примерни.</p>
+    <div class="kt-production-dates"><h3>Дати и билети</h3><ul class="kt-date-slot-list" data-catalog-dates></ul></div>
+    <div class="kt-catalog-surface" id="demo-ticket"><strong>Демонстрационен билет</strong><p>Примерът в гида не води към покупка.</p></div>
+  </section>
+  <section class="kt-catalog-block" id="personal-news" aria-labelledby="personal-title">
+    <h2 id="personal-title">Лични списъци и новини</h2><p>Пример за личен списък и картички за новини и спектакли. Личните списъци още не са свързани в сайта.</p>
+    <div class="kt-catalog-cards"><article><h3>Моят театър</h3><p>Следваща дата · 2 декември, 18:00 ч.</p><button type="button" class="kt-event-more" disabled>Премахни от списъка</button></article><article><h3>Новини</h3><div data-catalog-news></div></article><article><h3>Спектакли</h3><div data-catalog-production></div></article></div>
+    <p><a class="kt-text-link" href="/новини/">Отвори новините</a> · <a class="kt-text-link" href="/спектакли/">Отвори спектаклите</a></p>
+  </section>
+  <section class="kt-catalog-block" id="states" aria-labelledby="states-title">
+    <h2 id="states-title">Състояния</h2><div class="kt-catalog-cards"><article class="kt-program-message"><h3>Няма представления за този избор</h3><p>Разгледайте всички обявени дати.</p></article><article class="kt-program-message"><h3>Данните не се заредиха</h3><p>Проверете връзката и опитайте отново.</p></article><article class="kt-program-message"><h3>Все още нямате гледани спектакли</h3><p>Примерно празно състояние на личен списък.</p></article><article class="kt-program-message"><h3>Няма връзка с интернет</h3><p>Свържете се с интернет за актуалната програма.</p></article></div>
+    <ProgramNotice title="Важна информация" message="Това е пример за съобщение към посетителите." />
+  </section>
+  <p class="kt-catalog-note">Примерите са демонстрационни. <a href="/html/program-notice.html">Самостоятелен HTML пример</a></p>
 </section>
 <script>
-  import { createDateSlot, createEventCard } from '../scripts/program';
-  import { createContentCard } from '../scripts/site-content';
-  document.querySelector('[data-catalog-event]')?.append(createEventCard({ id: 1, title: 'Примерно представление', date: '2026-12-20', time: '11:00' }));
-  document.querySelector('[data-catalog-date]')?.append(createDateSlot({ id: 1, title: 'Примерно представление', date: '2026-12-20', time: '11:00' }, undefined, 'Подходящо за деца 3+ години'));
-  const example = createContentCard({ id: 1, title: { rendered: 'Примерна новина' }, excerpt: { rendered: 'Кратко описание на съдържанието.' } }, 'posts');
-  example?.querySelector('a')?.removeAttribute('href');
-  if (example) document.querySelector('[data-catalog-content]')?.append(example);
+  import { createDateSlot, createDayHeading, createEventCard } from '../scripts/program';
+  import { initGallery } from '../scripts/gallery';
+  import { createContentCard, renderProductionHero } from '../scripts/site-content';
+  import type { TicketState } from '../lib/tickets';
+  initGallery();
+  renderProductionHero(document.querySelector('#catalog-production-title'), 'Мечо Пух', { spectacle_avtor: 'по Алън Милн', age: 3, duration: 40 }, { src: 'https://staging1.ijpweb.eu/wp-content/uploads/2025/05/plakatche_mecho_2025.jpg', alt: 'Плакат на Мечо Пух' });
+  const demoForm = document.querySelector<HTMLFormElement>('.kt-catalog [data-program-filters]');
+  demoForm?.addEventListener('submit', event => event.preventDefault());
+  demoForm?.querySelectorAll<HTMLElement>('[data-month-step]').forEach(button => button.addEventListener('click', () => { const input = demoForm.elements.namedItem('month'); if (!(input instanceof HTMLInputElement)) return; const date = new Date(`${input.value || '2026-11'}-01T12:00:00Z`); date.setUTCMonth(date.getUTCMonth() + Number(button.dataset.monthStep)); input.value = date.toISOString().slice(0, 7); }));
+  demoForm?.querySelector('[data-month-today]')?.addEventListener('click', () => { const input = demoForm.elements.namedItem('month'); if (input instanceof HTMLInputElement) { const parts = new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Sofia', year: 'numeric', month: '2-digit'}).formatToParts(new Date()); input.value = `${parts.find(p => p.type === 'year')?.value}-${parts.find(p => p.type === 'month')?.value}`; } });
+  demoForm?.addEventListener('reset', () => requestAnimationFrame(() => demoForm.querySelectorAll<HTMLElement>('[data-period]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.period === 'all')))));
+  document.querySelectorAll<HTMLElement>('.kt-catalog [data-period]').forEach(button => button.addEventListener('click', () => { document.querySelectorAll('.kt-catalog [data-period]').forEach(item => item.setAttribute('aria-pressed', String(item === button))); }));
+  const days = document.querySelector('[data-catalog-days]');
+  for (const [day, count] of [['2026-12-02', 1], ['2026-12-03', 1], ['2026-11-29', 2]] as const) days?.append(createDayHeading(day, count));
+  const exampleEvent = { id: 1, title: 'Примерно представление', date: '2026-12-02', time: '18:00' };
+  const posterEvent = { ...exampleEvent, posterId: 1, note: 'Примерна бележка за представление.', poster: 'https://staging1.ijpweb.eu/wp-content/uploads/2025/05/plakatche_mecho_2025.jpg' };
+  document.querySelector('[data-catalog-events]')?.append(createEventCard(posterEvent), createEventCard(exampleEvent));
+  const demoStates: TicketState[] = [{kind:'online', url:'#demo-ticket'}, {kind:'sold'}, {kind:'office'}, {kind:'unknown'}, {kind:'past'}];
+  demoStates.forEach((state, index) => {
+    const row = createDateSlot({ ...exampleEvent, id: index + 1, date: ['2026-12-02', '2026-12-03', '2026-11-29', '2026-11-29', '2026-11-26'][index] }, undefined, index === 0 ? 'Примерна бележка за представление.' : undefined, state);
+    const link = row.querySelector('a'); if (link) { link.removeAttribute('target'); link.removeAttribute('rel'); }
+    document.querySelector('[data-catalog-dates]')?.append(row);
+  });
+  for (const [selector, resource, title] of [['[data-catalog-news]', 'posts', 'Новини от сцената'], ['[data-catalog-production]', 'spektakli', 'Примерен спектакъл']] as const) {
+    const card = createContentCard({ id: 1, title: { rendered: title }, excerpt: { rendered: 'Кратко описание с примерни данни.' } }, resource);
+    card?.querySelector('a')?.removeAttribute('href'); if (card) document.querySelector(selector)?.append(card);
+  }
 </script>

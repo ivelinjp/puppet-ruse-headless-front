@@ -2,6 +2,7 @@ import DOMPurify from 'dompurify';
 import { normalizePerformance, sofiaToday, type Performance } from '../lib/program';
 import { sitePages } from '../lib/site-pages';
 import { createDateSlot } from './program';
+import { currentTicketState, ticketState } from '../lib/tickets';
 
 const origin = 'https://staging1.ijpweb.eu';
 const resources = ['programa', 'spektakli', 'posts', 'ekip', 'sponsors'] as const;
@@ -246,6 +247,21 @@ export function initSiteVideos(): void {
     } catch { errorMessage(target, `${origin}/видео/`); }
   });
 }
+/** Populate the same production hero in live pages and the guide. */
+export function renderProductionHero(heroTitle: HTMLElement | null, title: string, acf: Row, image: { src: string; alt: string } | null): void {
+  const hero = heroTitle?.closest<HTMLElement>('.kt-hero-inner');
+  if (!hero || !heroTitle) return;
+  const copy = node('div', 'kt-production-hero-copy');
+  hero.querySelector('.kt-hero-copy')?.remove();
+  copy.append(node('p', 'kt-production-eyebrow', 'На нашата сцена'), heroTitle);
+  if (typeof acf.spectacle_avtor === 'string' && acf.spectacle_avtor.trim()) copy.append(node('p', 'kt-production-author', plain(acf.spectacle_avtor)));
+  const meta = node('div', 'kt-production-meta');
+  if (typeof acf.age === 'number' && Number.isFinite(acf.age) && acf.age >= 0) meta.append(node('span', '', `За деца ${acf.age}+`));
+  if (typeof acf.duration === 'number' && Number.isFinite(acf.duration) && acf.duration > 0) meta.append(node('span', '', `${acf.duration} мин.`));
+  if (meta.children.length) copy.append(meta);
+  hero.classList.add('kt-production-hero'); hero.append(copy);
+  if (image) { const img = node('img', 'kt-production-poster'); img.src = image.src; img.alt = image.alt || `Плакат на ${title}`; img.width = 320; img.height = 450; hero.append(img); }
+}
 export function initSiteDetails(): void {
   document.querySelectorAll<HTMLElement>('[data-site-detail]').forEach(async target => {
     const resource = target.dataset.siteDetail;
@@ -286,20 +302,7 @@ export function initSiteDetails(): void {
           }
         }
         if (resource === 'spektakli') {
-          const acf = object(row.acf), hero = heroTitle?.closest<HTMLElement>('.kt-hero-inner');
-          if (hero && heroTitle) {
-            const copy = node('div', 'kt-production-hero-copy');
-            const existingLead = hero.querySelector('.kt-hero-copy');
-            if (existingLead) existingLead.remove();
-            copy.append(node('p', 'kt-production-eyebrow', 'На нашата сцена'), heroTitle);
-            if (typeof acf.spectacle_avtor === 'string' && acf.spectacle_avtor.trim()) copy.append(node('p', 'kt-production-author', plain(acf.spectacle_avtor)));
-            const meta = node('div', 'kt-production-meta');
-            if (typeof acf.age === 'number' && Number.isFinite(acf.age) && acf.age >= 0) meta.append(node('span', '', `За деца ${acf.age}+`));
-            if (typeof acf.duration === 'number' && Number.isFinite(acf.duration) && acf.duration > 0) meta.append(node('span', '', `${acf.duration} мин.`));
-            if (meta.children.length) copy.append(meta);
-            hero.classList.add('kt-production-hero'); hero.append(copy);
-            if (image) { const img = node('img', 'kt-production-poster'); img.src = image.src; img.alt = image.alt || `Плакат на ${title}`; img.width = 320; img.height = 450; hero.append(img); }
-          }
+          renderProductionHero(heroTitle, title, object(row.acf), image);
           content.append(node('p', 'kt-production-kicker', 'Отвъд плаката'), node('h2', '', 'За спектакъла'));
         }
         content.append(safeRich(rendered(row.content)));
@@ -321,31 +324,31 @@ export function initSiteDetails(): void {
             const img = node('img'); img.src = thumb || full; img.alt = ''; img.loading = 'lazy'; img.width = 300; img.height = 200;
             link.append(img); grid.append(link);
           }
-          if (grid.children.length) { const section = node('section', 'kt-production-section'); section.append(node('h2', '', 'Снимки от спектакъла'), grid); content.append(section); }
+          if (grid.children.length) { const section = node('section', 'kt-production-section'); section.id = 'photos'; section.append(node('h2', '', 'Снимки от спектакъла'), grid); content.append(section); }
           const video = safeUrl(acf['spectacle-youtube'], true);
           if (video) {
             const url = new URL(video);
             if (url.protocol === 'https:' && ['youtube.com', 'www.youtube.com', 'youtu.be'].includes(url.hostname)) {
               const link = node('a', 'kt-text-link', 'Гледайте трейлър'); link.href = url.href; link.rel = 'noopener noreferrer';
-              const section = node('section', 'kt-production-section'); section.append(node('h2', '', 'Видео'), link); content.append(section);
+              const section = node('section', 'kt-production-section'); section.id = 'videos'; section.append(node('h2', '', 'Видео'), link); content.append(section);
             }
           }
           const related = Array.isArray(acf.related_programa) ? acf.related_programa.filter((value): value is number => Number.isSafeInteger(value) && value > 0).slice(0, 100) : [];
           if (related.length) {
-            const section = node('section', 'kt-production-dates');
+            const section = node('section', 'kt-production-dates'); section.id = 'dates';
             section.append(node('h2', '', 'Предстоящи представления'));
             try {
               const response = await get('programa', { include: related.join(','), per_page: '100', _fields: 'id,title,acf' });
               if (!Array.isArray(response.data)) throw new Error('Related programme unavailable');
               const performances = response.data.map(value => {
                 const event = normalizePerformance(value), acf = object(object(value).acf);
-                return event ? { event, note: typeof acf.event_subheading === 'string' ? plain(acf.event_subheading.replace(/<br\s*\/?\s*>/gi, ' ')) : '' } : null;
-              }).filter((value): value is { event: Performance; note: string } => value !== null)
+                return event ? { event, acf, note: typeof acf.event_subheading === 'string' ? plain(acf.event_subheading.replace(/<br\s*\/?\s*>/gi, ' ')) : '' } : null;
+              }).filter((value): value is { event: Performance; acf: Row; note: string } => value !== null)
                 .filter(({ event }) => event.date >= sofiaToday())
                 .sort((a, b) => a.event.date.localeCompare(b.event.date) || (a.event.time ?? '99:99').localeCompare(b.event.time ?? '99:99'));
               if (performances.length) {
                 const list = node('ul', 'kt-date-slot-list');
-                for (const { event, note } of performances) list.append(createDateSlot(event, `/програма/представление/?id=${event.id}`, note));
+                for (const { event, note, acf } of performances) { const match = typeof acf.event_extra_time === 'string' ? /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(acf.event_extra_time) : null; const extra = match && Number(match[1]) < 24 && Number(match[2]) < 60 ? match[1] + ':' + match[2] : undefined; list.append(createDateSlot(event, `/програма/представление/?id=${event.id}`, note, currentTicketState(ticketState(acf), event.date, event.time, extra), extra)); }
                 section.append(list);
               } else section.append(node('p', '', 'Няма обявени предстоящи представления.'));
             } catch { section.append(node('p', '', 'Датите временно не могат да бъдат заредени.')); }
@@ -356,7 +359,16 @@ export function initSiteDetails(): void {
       if (!content.textContent?.trim()) content.append(node('p', 'kt-program-message', 'Няма наличен текст.'));
       const backLinks: Record<Resource, [string, string]> = { posts: ['Към всички новини', '/новини/'], spektakli: ['Към всички спектакли', '/спектакли/'], programa: ['Към програмата', '/програма/'], ekip: ['Към екипа', '/екип/'], sponsors: ['Към партньорите', '/sponsors/'] };
       const back = node('a', 'kt-text-link', backLinks[resource][0]); back.href = backLinks[resource][1];
-      if (resource === 'spektakli') { const layout = node('div', 'kt-production-layout'); layout.append(content); if (datesPanel) layout.append(datesPanel); target.replaceChildren(back, layout); }
+      if (resource === 'spektakli') {
+        const layout = node('div', 'kt-production-layout'), controls = node('nav', 'kt-detail-actions');
+        controls.setAttribute('aria-label', 'Действия за спектакъла');
+        back.className = 'kt-event-more'; controls.append(back);
+        for (const [selector, label, primary] of [['dates', 'Към датите', true], ['videos', 'Видео', false], ['photos', 'Галерия', false]] as const) {
+          if ((selector === 'dates' && datesPanel) || content.querySelector(`#${selector}`)) { const link = node('a', primary ? 'kt-ticket-action' : 'kt-event-more', label); link.href = `#${selector}`; controls.append(link); }
+        }
+        const source = safeUrl(row.link, false); if (source) { const link = node('a', 'kt-event-more', 'Към сайта'); link.href = source; controls.append(link); }
+        layout.append(content); if (datesPanel) layout.append(datesPanel); target.replaceChildren(controls, layout);
+      }
       else target.replaceChildren(back, content);
     } catch { errorMessage(target, `${origin}/`); }
   });
