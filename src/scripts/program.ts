@@ -77,6 +77,24 @@ export function createEventCard(event: Performance | SitePerformance, href?: str
   item.append(details);
   return item;
 }
+/** Compact date row shared by production details and the component catalogue. */
+export function createDateSlot(event: Performance, href?: string, note?: string): HTMLLIElement {
+  const item = element('li', 'kt-date-slot');
+  const info = element('div', 'kt-date-slot-info');
+  const date = new Date(`${event.date}T12:00:00Z`);
+  const parts = new Intl.DateTimeFormat('bg-BG', { day: 'numeric', month: 'long', weekday: 'long', year: 'numeric', timeZone: 'UTC' }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(value => value.type === type)?.value ?? '';
+  const dateEl = element('time', 'kt-date-slot-date'); dateEl.dateTime = event.date;
+  dateEl.setAttribute('aria-label', new Intl.DateTimeFormat('bg-BG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date));
+  const label = element('span', 'kt-date-slot-label');
+  label.append(element('strong', '', part('month')), element('span', '', part('weekday')));
+  dateEl.append(element('span', 'kt-date-slot-day', part('day')), label); info.append(dateEl);
+  if (event.time) { const time = element('p', 'kt-date-slot-time', 'от '), value = element('time', '', event.time); value.dateTime = event.time; time.append(value, document.createTextNode(' ч.')); info.append(time); }
+  item.append(info);
+  if (href) { const link = element('a', 'kt-date-slot-link', 'Виж повече'); link.href = href; item.append(link); }
+  if (note) item.append(element('p', 'kt-date-slot-note', note));
+  return item;
+}
 export async function initProgram(): Promise<void> {
   const root = document.querySelector<HTMLElement>('[data-program]');
   if (!root) return;

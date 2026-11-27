@@ -20,14 +20,16 @@ import '../styles/component-catalog.css';
   <section class="kt-catalog-block" aria-labelledby="filters-example"><h2 id="filters-example">Филтри и търсене</h2><ProgramFilters idPrefix="catalog-program" /></section>
   <section class="kt-catalog-block" aria-labelledby="event-example"><h2 id="event-example">Картичка на представление</h2><p>Примерен запис, не реална билетна информация.</p><ul class="kt-event-list" data-catalog-event></ul><noscript><p>Примерът се показва при включен JavaScript.</p></noscript></section>
   <section class="kt-catalog-block" aria-labelledby="card-example"><h2 id="card-example">Картичка за съдържание</h2><p>Общ визуален договор за новини, спектакли, екип и партньори.</p><div class="kt-content-grid kt-catalog-grid" data-catalog-content></div></section>
+  <section class="kt-catalog-block" aria-labelledby="date-example"><h2 id="date-example">Дата в спектакъл</h2><p>Примерна дата и бележка, без билетна информация.</p><div class="kt-production-dates"><ul class="kt-date-slot-list" data-catalog-date></ul></div></section>
   <section class="kt-catalog-block" aria-labelledby="detail-example"><h2 id="detail-example">Шаблон на спектакъл</h2><p>Hero с плакат и данни, описание, галерия и предстоящи дати.</p><a class="kt-outline-link" href="/спектакли/детайли/?id=3910">Преглед на „Мечо Пух“</a></section>
   <section class="kt-catalog-block" aria-labelledby="notice-example"><h2 id="notice-example">Съобщение</h2><ProgramNotice title="Важна информация" message="Това е пример за съобщение към посетителите." /></section>
   <p class="kt-catalog-note">Компонентите използват общите класове и стилове на сайта. <a href="/html/program-notice.html">Самостоятелен HTML пример</a></p>
 </section>
 <script>
-  import { createEventCard } from '../scripts/program';
+  import { createDateSlot, createEventCard } from '../scripts/program';
   import { createContentCard } from '../scripts/site-content';
   document.querySelector('[data-catalog-event]')?.append(createEventCard({ id: 1, title: 'Примерно представление', date: '2026-12-20', time: '11:00' }));
+  document.querySelector('[data-catalog-date]')?.append(createDateSlot({ id: 1, title: 'Примерно представление', date: '2026-12-20', time: '11:00' }, undefined, 'Подходящо за деца 3+ години'));
   const example = createContentCard({ id: 1, title: { rendered: 'Примерна новина' }, excerpt: { rendered: 'Кратко описание на съдържанието.' } }, 'posts');
   example?.querySelector('a')?.removeAttribute('href');
   if (example) document.querySelector('[data-catalog-content]')?.append(example);

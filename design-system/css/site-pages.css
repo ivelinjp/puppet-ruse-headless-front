@@ -131,8 +131,18 @@
 .kt-production-layout .kt-editorial > h2 { margin-top: 0; }
 .kt-production-dates { padding: 1.25rem; background: var(--kt-color-surface); color: var(--kt-color-text); border: 1px solid var(--kt-color-border); border-radius: var(--kt-radius); box-shadow: var(--kt-shadow-soft); }
 .kt-production-dates h2 { margin: 0 0 1rem; color: var(--kt-color-heading); font-size: var(--kt-text-h4); line-height: 1.2; }
-.kt-production-dates .kt-event-list { grid-template-columns: minmax(0, 1fr); }
-.kt-production-dates .kt-event-card { box-shadow: none; }
+.kt-date-slot-list { list-style: none; margin: 0; padding: 0; }
+.kt-date-slot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; padding: 1rem 0; border-top: 1px solid var(--kt-color-border); }
+.kt-date-slot:first-child { border-top: 0; }
+.kt-date-slot-info { min-width: 0; }
+.kt-date-slot-date { display: flex; align-items: center; gap: .6rem; color: var(--kt-color-heading); }
+.kt-date-slot-day { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+.kt-date-slot-label { display: grid; font-size: 1rem; line-height: 1.2; }
+.kt-date-slot-time { margin: .25rem 0 0; color: var(--kt-color-muted); }
+.kt-date-slot-time time { color: var(--kt-color-heading); font-weight: 800; }
+.kt-date-slot-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: .5rem .8rem; border: 1px solid var(--kt-color-control-border); border-radius: var(--kt-radius); color: var(--kt-color-heading); font-size: .9rem; font-weight: 800; text-decoration: none; }
+.kt-date-slot-link:hover { border-color: var(--kt-color-heading); background: var(--kt-tone-neutral-bg); }
+.kt-date-slot-note { flex-basis: 100%; margin: 0; color: var(--kt-color-muted); font-size: .9rem; line-height: 1.4; }
 .kt-production-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .75rem; }
 .kt-production-gallery a { display: block; }
 .kt-production-gallery img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }

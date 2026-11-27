@@ -1,7 +1,7 @@
 import DOMPurify from 'dompurify';
 import { normalizePerformance, sofiaToday, type Performance } from '../lib/program';
 import { sitePages } from '../lib/site-pages';
-import { createEventCard } from './program';
+import { createDateSlot } from './program';
 
 const origin = 'https://staging1.ijpweb.eu';
 const resources = ['programa', 'spektakli', 'posts', 'ekip', 'sponsors'] as const;
@@ -337,10 +337,15 @@ export function initSiteDetails(): void {
             try {
               const response = await get('programa', { include: related.join(','), per_page: '100', _fields: 'id,title,acf' });
               if (!Array.isArray(response.data)) throw new Error('Related programme unavailable');
-              const performances = response.data.map(normalizePerformance).filter((event): event is Performance => event !== null).filter(event => event.date >= sofiaToday()).sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99:99').localeCompare(b.time ?? '99:99'));
+              const performances = response.data.map(value => {
+                const event = normalizePerformance(value), acf = object(object(value).acf);
+                return event ? { event, note: typeof acf.event_subheading === 'string' ? plain(acf.event_subheading.replace(/<br\s*\/?\s*>/gi, ' ')) : '' } : null;
+              }).filter((value): value is { event: Performance; note: string } => value !== null)
+                .filter(({ event }) => event.date >= sofiaToday())
+                .sort((a, b) => a.event.date.localeCompare(b.event.date) || (a.event.time ?? '99:99').localeCompare(b.event.time ?? '99:99'));
               if (performances.length) {
-                const list = node('ul', 'kt-event-list');
-                for (const event of performances) list.append(createEventCard(event, `/програма/представление/?id=${event.id}`));
+                const list = node('ul', 'kt-date-slot-list');
+                for (const { event, note } of performances) list.append(createDateSlot(event, `/програма/представление/?id=${event.id}`, note));
                 section.append(list);
               } else section.append(node('p', '', 'Няма обявени предстоящи представления.'));
             } catch { section.append(node('p', '', 'Датите временно не могат да бъдат заредени.')); }
