@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProgramNotice from '../../components/ProgramNotice.astro';
+---
+<BaseLayout title="UI каталог">
+  <section class="kt-program kt-container" aria-labelledby="ui-title">
+    <p class="kt-section-kicker">Вътрешен каталог</p>
+    <h1 id="ui-title">Компоненти</h1>
+    <p>Начален набор от преносими компоненти. Примерът не съдържа реални данни.</p>
+    <h2>Съобщение за програмата</h2>
+    <ProgramNotice title="Програмата все още не е свързана" message="Примерно съобщение за състоянието на програмата." />
+    <p>Същият HTML договор и стилове се използват и в <a href="/html/program-notice.html">самостоятелния HTML пример</a>.</p>
+  </section>
+</BaseLayout>

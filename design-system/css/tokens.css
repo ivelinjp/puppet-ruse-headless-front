@@ -1,0 +1,94 @@
+/* Proposed starter. Review actual fonts, contrast and browser behavior before adoption. */
+:root {
+  color-scheme: light;
+  --kt-brand-navy: #0b0049;
+  --kt-brand-navy-soft: #201662;
+  --kt-brand-yellow: #ffb700;
+  --kt-brand-orange: #ff8c00;
+  --kt-brand-pink: #db006c;
+  --kt-brand-purple: #5c0079;
+  --kt-brand-red: #f20a1c;
+  --kt-color-heading: var(--kt-brand-navy);
+  --kt-color-text: #1d1942;
+  --kt-color-muted: #595873;
+  --kt-color-surface: #fff;
+  --kt-color-canvas: #f7f7fb;
+  --kt-color-border: #e5e2ee;
+  --kt-color-control-border: #777088;
+  --kt-color-focus: #b9005b;
+  --kt-color-action-primary: var(--kt-brand-orange);
+  --kt-color-action-hover: var(--kt-brand-yellow);
+  --kt-color-action-text: var(--kt-brand-navy);
+  --kt-color-link: #5c0079;
+  --kt-tone-lemon-bg: #fff0c4; --kt-tone-lemon-border: #ffe099; --kt-tone-lemon-text: #755312;
+  --kt-tone-ice-bg: #dcf4fc; --kt-tone-ice-border: #b5e9fa; --kt-tone-ice-text: #075c73;
+  --kt-tone-pink-bg: #fce0ee; --kt-tone-pink-border: #f5b4d4; --kt-tone-pink-text: #9f004c;
+  --kt-tone-purple-bg: #ece0fa; --kt-tone-purple-border: #d8bff2; --kt-tone-purple-text: #5c0079;
+  --kt-tone-peach-bg: #ffe5ce; --kt-tone-peach-border: #ffc99a; --kt-tone-peach-text: #77400d;
+  --kt-tone-neutral-bg: #f4f3f9; --kt-tone-neutral-border: #e2dfed; --kt-tone-neutral-text: #595873;
+  --kt-status-info-bg: #eaf9ff; --kt-status-info-border: #c6eefa; --kt-status-info-text: #075c73;
+  --kt-status-warning-bg: #fff7e8; --kt-status-warning-border: #f5d8ab; --kt-status-warning-text: #684007;
+  --kt-status-error-bg: #fff3f7; --kt-status-error-border: #f5bed0; --kt-status-error-text: #7d153a;
+  --kt-status-success-bg: #edf8f2; --kt-status-success-border: #b7ddcb; --kt-status-success-text: #20714d;
+  --kt-weekday-wed-bg: #fff0bd; --kt-weekday-wed-text: #0b0049;
+  --kt-weekday-thu-bg: #eee4f4; --kt-weekday-thu-text: #0b0049;
+  --kt-weekday-sun-bg: #ffe3ee; --kt-weekday-sun-text: #0b0049;
+  --kt-font-family: Akrobat, system-ui, sans-serif;
+  --kt-font-regular: 400; --kt-font-bold: 800;
+  /* Interpolation 375–1440 CSS px at a 16px root. */
+  --kt-text-display: clamp(3rem, 2.42782rem + 2.44131vw, 4.625rem);
+  --kt-text-h1: clamp(2rem, 1.78873rem + .90141vw, 2.6rem);
+  --kt-text-h2: clamp(1.75rem, 1.59155rem + .67606vw, 2.2rem);
+  --kt-text-h3: clamp(1.5rem, 1.39437rem + .45070vw, 1.8rem);
+  --kt-text-h4: clamp(1.3rem, 1.19437rem + .45070vw, 1.6rem);
+  --kt-text-body: clamp(1.125rem, 1.08099rem + .18779vw, 1.25rem);
+  --kt-text-small: clamp(.875rem, .83099rem + .18779vw, 1rem);
+  --kt-text-caption: clamp(.75rem, .70599rem + .18779vw, .875rem);
+  --kt-leading-tight: 1.1; --kt-leading-heading: 1.2;
+  --kt-leading-body: 1.55; --kt-leading-article: 1.7;
+  --kt-space-1: .25rem; --kt-space-2: .5rem; --kt-space-3: .75rem;
+  --kt-space-4: 1rem; --kt-space-5: 1.5rem; --kt-space-6: 2rem;
+  --kt-space-7: 3rem; --kt-space-8: 4rem; --kt-space-9: 6rem; --kt-space-10: 8rem;
+  --kt-gutter: clamp(1rem, .56rem + 1.88vw, 2.25rem);
+  --kt-section-space: clamp(2rem, .94rem + 4.51vw, 5rem);
+  --kt-container-wide: 75rem; --kt-container-content: 50rem;
+  --kt-container-app: 70.5rem; --kt-container-reading: 65ch;
+  --kt-radius: .4375rem; --kt-radius-pill: 9999px; --kt-radius-circle: 50%;
+  --kt-touch-target: max(2.75rem, 44px);
+  --kt-ratio-poster-card: 4 / 5; --kt-ratio-photo: 4 / 3;
+  --kt-ratio-news: 16 / 10; --kt-ratio-video: 16 / 9;
+  --kt-shadow-soft: 0 .5rem 1.875rem #0b004910;
+  --kt-shadow-elevated: 0 1.25rem 3rem #0b00491f;
+  --kt-shadow-floating: 0 .75rem 2.375rem #0b00493b;
+  --kt-surface-glass: rgb(255 255 255 / .95); --kt-glass-blur: 1.125rem;
+  --kt-focus-width: 3px; --kt-focus-offset: 3px;
+  --kt-motion-fast: 150ms; --kt-motion-normal: 200ms;
+  --kt-z-header: 10; --kt-z-floating: 20; --kt-z-popover: 30; --kt-z-skip: 40;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --kt-color-heading: #f6f2fc; --kt-color-text: #f0edf7; --kt-color-muted: #d0cadb;
+  --kt-color-surface: #332e47; --kt-color-canvas: #242038; --kt-color-border: #625b74;
+  --kt-color-control-border: #aaa3b9; --kt-color-focus: #ffadd0; --kt-color-link: #ffadd0;
+  --kt-color-action-text: #20142b;
+  --kt-tone-lemon-bg: #514124; --kt-tone-lemon-border: #8c7340; --kt-tone-lemon-text: #fff2c7;
+  --kt-tone-ice-bg: #194650; --kt-tone-ice-border: #427580; --kt-tone-ice-text: #c2f3ff;
+  --kt-tone-pink-bg: #533044; --kt-tone-pink-border: #905575; --kt-tone-pink-text: #fff1f7;
+  --kt-tone-purple-bg: #554068; --kt-tone-purple-border: #85699c; --kt-tone-purple-text: #f5e8ff;
+  --kt-tone-peach-bg: #4a3826; --kt-tone-peach-border: #8c6a39; --kt-tone-peach-text: #ffd394;
+  --kt-tone-neutral-bg: #433b54; --kt-tone-neutral-border: #746a87; --kt-tone-neutral-text: #f4effa;
+  --kt-status-info-bg: #194650; --kt-status-info-border: #427580; --kt-status-info-text: #c2f3ff;
+  --kt-status-warning-bg: #4a3826; --kt-status-warning-border: #8c6a39; --kt-status-warning-text: #ffd394;
+  --kt-status-error-bg: #533044; --kt-status-error-border: #905575; --kt-status-error-text: #fff1f7;
+  --kt-status-success-bg: #23463a; --kt-status-success-border: #4e806c; --kt-status-success-text: #c7f3da;
+  --kt-weekday-wed-bg: #6b5124; --kt-weekday-wed-text: #fff2c7;
+  --kt-weekday-thu-bg: #554068; --kt-weekday-thu-text: #f5e8ff;
+  --kt-weekday-sun-bg: #6d3851; --kt-weekday-sun-text: #ffe7f1;
+  --kt-shadow-soft: 0 .5rem 1.875rem #09071144;
+  --kt-shadow-elevated: 0 1.25rem 3rem #09071166;
+  --kt-shadow-floating: 0 .75rem 2.375rem #09071199;
+  --kt-surface-glass: rgb(51 46 71 / .95);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --kt-motion-fast: 0ms; --kt-motion-normal: 0ms; }
+}

@@ -1,0 +1,8 @@
+---
+interface Props { title: string; message: string }
+const { title, message } = Astro.props;
+---
+<div class="kt-notice" data-component="program-notice">
+  <span class="kt-notice-icon" aria-hidden="true">✳</span>
+  <div><h2>{title}</h2><p>{message}</p></div>
+</div>
