@@ -2,22 +2,32 @@
 let currentPath = Astro.url.pathname;
 try { currentPath = decodeURIComponent(currentPath); } catch { /* Keep the original path. */ }
 const active = (path: string) => currentPath === path || (path !== '/' && currentPath.startsWith(path));
+const productions = [{href:'/спектакли/', label:'Текущ сезон'}, {href:'/архив-представления/', label:'Архив представления'}];
+const about = [{href:'/екип/',label:'Екип'}, {href:'/за-нас/история/',label:'История'}, {href:'/за-нас/награди-и-участия/',label:'Награди и участия'}, {href:'/sponsors/',label:'„Ангелите“ на театъра'}, {href:'/за-нас/база/',label:'База'}, {href:'/за-нас/достъп-до-обществена-информация/',label:'Достъп до обществена информация'}, {href:'/за-нас/политика-за-поверителност/',label:'Политика за поверителност'}, {href:'/за-нас/профил-на-купувача/',label:'Профил на купувача'}];
 ---
-    <header class="kt-header">
-      <div class="kt-header-brand"><div class="kt-container kt-header-inner">
-        <a class="kt-brand" href="/" aria-label="Куклен театър Русе — начало"><img src="https://staging1.ijpweb.eu/wp-content/uploads/2025/11/kuklen-teatar-ruse-state-puppet-theatre-ruse-logo-horizontal.svg" alt="Държавен куклен театър Русе" width="1920" height="716" /></a>
-        <div class="kt-header-actions"><label for="site-theme">Тема</label><select id="site-theme" data-theme-control><option value="auto">Автоматична</option><option value="light">Светла</option><option value="dark">Тъмна</option></select><a class="kt-header-tickets" href="/билети/">Билети <span aria-hidden="true">»</span></a></div>
-      </div></div>
-      <div class="kt-header-menu"><div class="kt-container">
-        <nav class="kt-navigation" aria-label="Основна навигация">
-          <a href="/" aria-current={active('/') ? 'page' : undefined}>Начало</a>
-          <a href="/програма/" aria-current={active('/програма/') ? 'page' : undefined}>Програма</a>
-          <a href="/новини/" aria-current={active('/новини/') ? 'page' : undefined}>Новини</a>
-          <details><summary>Спектакли</summary><div class="kt-submenu"><a href="/спектакли/">Текущ сезон</a><a href="/архив-представления/">Архив представления</a></div></details>
-          <a href="/видео/" aria-current={active('/видео/') ? 'page' : undefined}>Видео</a>
-          <details><summary>За нас</summary><div class="kt-submenu"><a href="/екип/">Екип</a><a href="/за-нас/история/">История</a><a href="/за-нас/награди-и-участия/">Награди и участия</a><a href="/sponsors/">„Ангелите“ на театъра</a><a href="/за-нас/база/">База</a><a href="/за-нас/достъп-до-обществена-информация/">Достъп до обществена информация</a><a href="/за-нас/политика-за-поверителност/">Политика за поверителност</a><a href="/за-нас/профил-на-купувача/">Профил на купувача</a></div></details>
-          <a href="/за-вас/" aria-current={active('/за-вас/') ? 'page' : undefined}>За Вас</a>
-          <a class="kt-nav-contact" href="/контакти/" aria-current={active('/контакти/') ? 'page' : undefined}>Контакти и билетна каса</a>
-        </nav>
-      </div></div>
-    </header>
+<header class="kt-header" id="site-header" data-site-header>
+  <div class="kt-header-brand"><div class="kt-container kt-header-inner">
+    <a class="kt-brand" href="/" aria-label="Куклен театър – Русе — начало"><img src="https://staging1.ijpweb.eu/wp-content/uploads/2025/11/kuklen-teatar-ruse-state-puppet-theatre-ruse-logo-horizontal.svg" alt="Държавен куклен театър Русе" width="1920" height="716" /></a>
+    <div class="kt-header-actions">
+      <label class="kt-theme-label" for="site-theme">Тема</label><select id="site-theme" data-theme-control><option value="auto">Автоматична</option><option value="light">Светла</option><option value="dark">Тъмна</option></select>
+      <a class="kt-header-tickets" href="/билети/">Билети <span aria-hidden="true">↗</span></a>
+      <button class="kt-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" data-menu-toggle hidden><span class="kt-menu-icon" aria-hidden="true"></span><span data-menu-label>Меню</span></button>
+    </div>
+  </div></div>
+  <div class="kt-header-menu" id="site-navigation" data-menu-panel><div class="kt-container">
+    <nav class="kt-navigation" aria-label="Основна навигация">
+      <a href="/" aria-current={active('/') ? 'page' : undefined}>Начало</a>
+      <a href="/програма/" aria-current={active('/програма/') ? 'page' : undefined}>Програма</a>
+      <details class:list={{ 'kt-nav-active': productions.some(item => active(item.href)) }}><summary>Спектакли</summary><div class="kt-submenu">{productions.map(item => <a href={item.href} aria-current={active(item.href) ? 'page' : undefined}>{item.label}</a>)}</div></details>
+      <a href="/новини/" aria-current={active('/новини/') ? 'page' : undefined}>Новини</a>
+      <a href="/видео/" aria-current={active('/видео/') ? 'page' : undefined}>Видео</a>
+      <details class:list={{ 'kt-nav-active': about.some(item => active(item.href)) }}><summary>За нас</summary><div class="kt-submenu">{about.map(item => <a href={item.href} aria-current={active(item.href) ? 'page' : undefined}>{item.label}</a>)}</div></details>
+      <a href="/за-вас/" aria-current={active('/за-вас/') ? 'page' : undefined}>За Вас</a>
+      <a href="/контакти/" aria-current={active('/контакти/') ? 'page' : undefined}>Контакти и билетна каса</a>
+    </nav>
+  </div></div>
+</header>
+<script>
+  import { initNavigation } from '../scripts/navigation';
+  initNavigation();
+</script>
