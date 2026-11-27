@@ -1,0 +1,29 @@
+---
+import '../../design-system/css/site.css';
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<!doctype html>
+<html lang="bg-BG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} | Куклен театър – Русе</title>
+    <script>
+      import { applySavedDesign } from '../lib/design-settings';
+      applySavedDesign();
+    </script>
+  </head>
+  <body>
+    <a class="kt-skip" href="#main">Към съдържанието</a>
+    <header class="kt-header">
+      <div class="kt-container kt-header-inner">
+        <a class="kt-brand" href="/">Куклен театър <span>Русе</span></a>
+        <nav aria-label="Основна навигация"><a class="kt-nav-link" href="/" aria-current="page">Програма</a></nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="kt-footer"><div class="kt-container">Куклен театър – Русе <span>•</span> Експериментален фронтенд</div></footer>
+  </body>
+</html>
