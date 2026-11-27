@@ -1,0 +1,33 @@
+---
+import ProgramHero from './ProgramHero.astro';
+import ProgramNotice from './ProgramNotice.astro';
+import ProgramFilters from './ProgramFilters.astro';
+import HomeShortcut from './HomeShortcut.astro';
+import '../styles/component-catalog.css';
+---
+<section class="kt-catalog kt-container" aria-labelledby="catalog-title">
+  <p class="kt-catalog-kicker">Дизайн система</p>
+  <h1 id="catalog-title">Библиотека с компоненти</h1>
+  <p class="kt-catalog-lead">Общите елементи и брандови стилове, използвани в сайта.</p>
+  <section class="kt-catalog-block" aria-labelledby="brand-title">
+    <h2 id="brand-title">Бранд</h2>
+    <div class="kt-catalog-logo"><img src="https://staging1.ijpweb.eu/wp-content/uploads/2025/11/kuklen-teatar-ruse-state-puppet-theatre-ruse-logo-horizontal.svg" alt="Държавен куклен театър Русе" width="240" height="90" /></div>
+    <div class="kt-swatches"><div><span style="background:#0b0049"></span>Тъмносиньо</div><div><span style="background:#ffb700"></span>Жълто</div><div><span style="background:#ff8c00"></span>Оранжево</div><div><span style="background:#db006c"></span>Розово</div><div><span style="background:#5c0079"></span>Лилаво</div></div>
+  </section>
+  <section class="kt-catalog-block" aria-labelledby="type-title"><h2 id="type-title">Типография и действия</h2><div class="kt-catalog-surface"><h3>Заглавие на раздел</h3><p>Текст за събитие, страница или новина от театъра.</p><a class="kt-outline-link" href="/програма/">Към програмата</a></div></section>
+  <section class="kt-catalog-block" aria-labelledby="hero-example"><h2 id="hero-example">Заглавна секция</h2><ProgramHero titleId="catalog-hero-title" headingLevel="h3" /></section>
+  <section class="kt-catalog-block" aria-labelledby="shortcut-example"><h2 id="shortcut-example">Бърза връзка</h2><div class="kt-catalog-grid"><HomeShortcut href="/програма/" title="Месечна програма" description="Виж програмата" variant="program" /></div></section>
+  <section class="kt-catalog-block" aria-labelledby="filters-example"><h2 id="filters-example">Филтри и търсене</h2><ProgramFilters idPrefix="catalog-program" /></section>
+  <section class="kt-catalog-block" aria-labelledby="event-example"><h2 id="event-example">Картичка на представление</h2><p>Примерен запис, не реална билетна информация.</p><ul class="kt-event-list" data-catalog-event></ul><noscript><p>Примерът се показва при включен JavaScript.</p></noscript></section>
+  <section class="kt-catalog-block" aria-labelledby="card-example"><h2 id="card-example">Картичка за съдържание</h2><p>Общ визуален договор за новини, спектакли, екип и партньори.</p><div class="kt-content-grid kt-catalog-grid" data-catalog-content></div></section>
+  <section class="kt-catalog-block" aria-labelledby="notice-example"><h2 id="notice-example">Съобщение</h2><ProgramNotice title="Важна информация" message="Това е пример за съобщение към посетителите." /></section>
+  <p class="kt-catalog-note">Компонентите използват общите класове и стилове на сайта. <a href="/html/program-notice.html">Самостоятелен HTML пример</a></p>
+</section>
+<script>
+  import { createEventCard } from '../scripts/program';
+  import { createContentCard } from '../scripts/site-content';
+  document.querySelector('[data-catalog-event]')?.append(createEventCard({ id: 1, title: 'Примерно представление', date: '2026-12-20', time: '11:00' }));
+  const example = createContentCard({ id: 1, title: { rendered: 'Примерна новина' }, excerpt: { rendered: 'Кратко описание на съдържанието.' } }, 'posts');
+  example?.querySelector('a')?.removeAttribute('href');
+  if (example) document.querySelector('[data-catalog-content]')?.append(example);
+</script>

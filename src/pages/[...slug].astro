@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProgramHero from '../components/ProgramHero.astro';
+import ProgramFilters from '../components/ProgramFilters.astro';
 import { sitePages, type SitePage } from '../lib/site-pages';
 
 export function getStaticPaths() {
@@ -11,20 +12,24 @@ const { page } = Astro.props;
 const original = page.pageId ? `https://staging1.ijpweb.eu/?page_id=${page.pageId}` : `https://staging1.ijpweb.eu/${page.path}/`;
 ---
 <BaseLayout title={page.title}>
-  <ProgramHero title={page.title} description={page.lead} />
+  <div class:list={['kt-page-surface', { 'kt-page-surface--history': page.path === 'за-нас/история' }]}>
+  <ProgramHero title={page.title} description={page.path === 'за-нас/история' ? '' : page.lead} history={page.path === 'за-нас/история'} />
   <section class="kt-section kt-container" aria-label={page.title}>
-    {page.kind === 'program' && <><div class="kt-section-top"><div><p class="kt-section-kicker">На сцената</p><h2>Предстоящи представления</h2></div><span class="kt-label">Програма</span></div><div data-program aria-live="polite" aria-busy="true"><p class="kt-program-message">Зареждаме програмата…</p></div></>}
-    {page.kind === 'collection' && <><div class="kt-section-top"><div><p class="kt-section-kicker">Куклен театър – Русе</p><h2>{page.title}</h2></div></div><div data-site-feed data-resource={page.resource} data-limit="12" data-pagination="true" aria-live="polite"><p class="kt-program-message">Зареждаме съдържанието…</p></div></>}
-    {page.kind === 'editorial' && <div class="kt-editorial" data-site-page={page.pageId} data-video-list={page.path === 'видео' ? 'true' : undefined} aria-live="polite"><p class="kt-program-message">Зареждаме съдържанието…</p></div>}
+    {page.kind === 'program' && <><ProgramFilters /><h2 class="kt-page-heading">Предстоящи събития</h2><div data-program data-group-months="true" aria-live="polite" aria-busy="true"><p class="kt-program-message">Зареждаме програмата…</p></div></>}
+    {page.kind === 'collection' && <>{page.resource === 'posts' && <form class="kt-search" data-site-search><label class="kt-visually-hidden" for="news-search">Търсене в новините</label><input id="news-search" type="search" name="search" placeholder="Какво търсите..." /><button type="submit">Търсене</button></form>}{page.resource === 'spektakli' && <div data-production-filters></div>}<div data-site-feed data-resource={page.resource} data-limit="12" data-pagination="true" data-current-season={page.resource === 'spektakli' ? 'true' : undefined} aria-live="polite"><p class="kt-program-message">Зареждаме съдържанието…</p></div></>}
+    {page.kind === 'editorial' && <div class="kt-editorial" data-site-page={page.pageId} aria-live="polite"><p class="kt-program-message">Зареждаме съдържанието…</p></div>}
+    {page.kind === 'videos' && <div data-site-videos aria-live="polite"><p class="kt-program-message">Зареждаме видеата…</p></div>}
     {page.kind === 'detail' && <div data-site-detail={page.resource} aria-live="polite"><p class="kt-program-message">Зареждаме съдържанието…</p></div>}
     <noscript><p>За съдържанието от WordPress е необходим JavaScript. <a href={original}>Отворете оригиналната страница в staging</a>.</p></noscript>
   </section>
+  </div>
 </BaseLayout>
 <script>
   import { initProgram } from '../scripts/program';
-  import { initSiteFeeds, initSitePages, initSiteDetails } from '../scripts/site-content';
+  import { initSiteFeeds, initSitePages, initSiteDetails, initSiteVideos } from '../scripts/site-content';
   initProgram();
   initSiteFeeds();
   initSitePages();
   initSiteDetails();
+  initSiteVideos();
 </script>

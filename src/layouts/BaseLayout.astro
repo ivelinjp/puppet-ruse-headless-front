@@ -1,11 +1,10 @@
 ---
 import '../../design-system/css/site.css';
 import '../../design-system/css/site-pages.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 interface Props { title: string }
 const { title } = Astro.props;
-let currentPath = Astro.url.pathname;
-try { currentPath = decodeURIComponent(currentPath); } catch { /* Keep the original path. */ }
-const active = (path: string) => currentPath === path || (path !== '/' && currentPath.startsWith(path));
 ---
 <!doctype html>
 <html lang="bg-BG">
@@ -15,29 +14,15 @@ const active = (path: string) => currentPath === path || (path !== '/' && curren
     <meta name="robots" content="noindex, nofollow" />
     <title>{title} | Куклен театър – Русе</title>
     <script>
-      import { applySavedDesign } from '../lib/design-settings';
-      applySavedDesign();
+      import { initTheme } from '../scripts/theme';
+      initTheme();
     </script>
   </head>
   <body>
     <a class="kt-skip" href="#main">Към съдържанието</a>
-    <header class="kt-header">
-      <div class="kt-topline"><div class="kt-container"><span>Държавен куклен театър</span><a href="/контакти/">Свържете се с нас</a></div></div>
-      <div class="kt-container kt-header-inner">
-        <a class="kt-brand" href="/" aria-label="Куклен театър Русе — начало"><span class="kt-brand-mark" aria-hidden="true">КТ</span><span class="kt-brand-name">Куклен театър <small>Русе</small></span></a>
-        <nav class="kt-navigation" aria-label="Основна навигация">
-          <a href="/" aria-current={active('/') ? 'page' : undefined}>Начало</a>
-          <a href="/програма/" aria-current={active('/програма/') ? 'page' : undefined}>Програма</a>
-          <a href="/новини/" aria-current={active('/новини/') ? 'page' : undefined}>Новини</a>
-          <details><summary>Спектакли</summary><div class="kt-submenu"><a href="/спектакли/">Текущ сезон</a><a href="/архив-представления/">Архив представления</a></div></details>
-          <a href="/видео/" aria-current={active('/видео/') ? 'page' : undefined}>Видео</a>
-          <details><summary>За нас</summary><div class="kt-submenu"><a href="/екип/">Екип</a><a href="/за-нас/история/">История</a><a href="/за-нас/награди-и-участия/">Награди и участия</a><a href="/sponsors/">„Ангелите“ на театъра</a><a href="/за-нас/база/">База</a><a href="/за-нас/достъп-до-обществена-информация/">Достъп до обществена информация</a><a href="/за-нас/политика-за-поверителност/">Политика за поверителност</a><a href="/за-нас/профил-на-купувача/">Профил на купувача</a></div></details>
-          <a href="/за-вас/" aria-current={active('/за-вас/') ? 'page' : undefined}>За Вас</a>
-          <a class="kt-nav-contact" href="/контакти/" aria-current={active('/контакти/') ? 'page' : undefined}>Контакти и билетна каса</a>
-        </nav>
-      </div>
-    </header>
+    <SiteHeader />
     <main id="main"><slot /></main>
-    <footer class="kt-footer"><div class="kt-container kt-footer-grid"><div><strong>Куклен театър – Русе</strong><p>Място за истории, въображение и срещи.</p></div><div><strong>Разгледайте</strong><a href="/програма/">Програма</a><a href="/спектакли/">Спектакли</a><a href="/новини/">Новини</a></div><div><strong>За театъра</strong><a href="/за-нас/история/">История</a><a href="/екип/">Екип</a><a href="/контакти/">Контакти и билетна каса</a></div></div><div class="kt-container kt-footer-bottom">Държавен куклен театър – Русе</div></footer>
+    <SiteFooter />
   </body>
 </html>
+

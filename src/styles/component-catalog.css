@@ -1,0 +1,16 @@
+.kt-catalog { padding-block: clamp(2rem, 5vw, 4rem); }
+.kt-catalog h1, .kt-catalog h2 { color: var(--kt-color-heading); font-weight: 800; line-height: 1.2; }
+.kt-catalog h1 { font-size: var(--kt-text-h1); margin: .4rem 0; }
+.kt-catalog h2 { font-size: var(--kt-text-h3); margin: 0 0 1rem; }
+.kt-catalog-kicker { margin: 0; color: var(--kt-brand-purple); font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: .85rem; }
+.kt-catalog-lead, .kt-catalog-note { color: var(--kt-color-muted); }
+.kt-catalog-block { margin-top: 2.5rem; }
+.kt-catalog-logo { display: inline-flex; padding: 1.5rem; background: #fff; border: 1px solid var(--kt-color-border); border-radius: var(--kt-radius); }
+.kt-catalog-logo img { width: min(15rem, 100%); height: auto; }
+.kt-catalog-surface { padding: 1.25rem; background: #fff; border: 1px solid var(--kt-color-border); border-radius: var(--kt-radius); }
+.kt-catalog-surface h3 { margin: 0; color: var(--kt-brand-navy); font-size: var(--kt-text-h4); font-weight: 800; }
+.kt-catalog-grid { max-width: 24rem; }
+.kt-swatches { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; font-size: .9rem; }
+.kt-swatches div { display: flex; align-items: center; gap: .5rem; }
+.kt-swatches span { display: inline-block; width: 2rem; height: 2rem; border: 1px solid #0002; border-radius: var(--kt-radius); }
+.kt-catalog-note { font-size: .9rem; margin-top: 2rem; }

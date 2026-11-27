@@ -4,12 +4,12 @@
 
 | Група в staging registry | Компоненти | Текущ headless статус |
 |---|---|---|
-| Навигация и основи | hero, navigation, mobile-navigation, button, content, section-heading, empty-state | Има начален `ProgramHero` и layout; останалите нямат отделни преносими договори |
-| Програма | category-filters, program-controls, program-date, event-card, event-actions, event-grid | Има проста картичка дата/час/заглавие и REST списък; няма потвърдени постер, бележка, филтри или действия за билети |
-| Спектакли и детайл | catalog-controls, production-card, control-zone, date-slot, catalog-grid, detail-layout, team | Описани/налични в staging; не са пренесени |
-| Медия и новини | news-grid, gallery, videos | Описани/налични в staging; не са пренесени |
+| Навигация и основи | hero, navigation, mobile-navigation, button, content, section-heading, empty-state | Има общи `ProgramHero`, `SiteHeader`, `SiteFooter` и стилове за навигация и бутони; отделни преносими договори още липсват |
+| Програма | category-filters, program-controls, program-date, event-card, event-actions, event-grid | Има обща картичка с дата, час, афиш, заглавие и бележка, REST списък и `ProgramFilters`; билетните действия не са реализирани |
+| Спектакли и детайл | catalog-controls, production-card, control-zone, date-slot, catalog-grid, detail-layout, team | Има начален списък с филтър за текущ сезон и категории и общ шаблон за детайл; останалите варианти не са пренесени |
+| Медия и новини | news-grid, gallery, videos | Има начален списък с новини и страница с външни видео връзки; галерийните и видео компонентите не са напълно пренесени |
 
-`ProgramNotice` е допълнителен начален headless компонент и не е доказано идентичен със staging `empty-state` или `event-notice`. Контролите в `/ui/components/` за hero, event и notice управляват ограничен набор локални CSS променливи; това не е пълен еквивалент на staging style contract.
+`ProgramNotice` е допълнителен начален headless компонент и не е доказано идентичен със staging `empty-state` или `event-notice`. `/ui/` и `/ui/components/` са каталози за преглед без вграден редактор. HTML и споделените CSS класове са предназначени да останат преносими; интеграция със Stacki не е реализирана или проверена.
 
 ## План за пренос
 
@@ -20,4 +20,4 @@
 
 ## Неизвестни
 
-Пълен screenshot inventory и одобрение от потребителя; кои части на App/Family са общи или различни; история и съвместимост на skins; как редакторът ще споделя и версионира стилове, а не само настройки в един браузър; права върху Akrobat и asset файловете. Не е изпълнен пълен визуален, достъпен или production одит.
+Пълен screenshot inventory и одобрение от потребителя; кои части на App/Family са общи или различни; история и съвместимост на skins; съвместимост със Stacki и права върху Akrobat и asset файловете. Не е изпълнен пълен визуален, достъпен или production одит.

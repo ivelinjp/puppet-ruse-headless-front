@@ -1,6 +1,7 @@
 import DOMPurify from 'dompurify';
-import { normalizePerformance } from '../lib/program';
+import { normalizePerformance, sofiaToday, type Performance } from '../lib/program';
 import { sitePages } from '../lib/site-pages';
+import { createEventCard } from './program';
 
 const origin = 'https://staging1.ijpweb.eu';
 const resources = ['programa', 'spektakli', 'posts', 'ekip', 'sponsors'] as const;
@@ -77,40 +78,13 @@ function safeRich(html: string): DocumentFragment {
   });
   return fragment;
 }
-function videoLinks(html: string): DocumentFragment {
-  const source = DOMPurify.sanitize(html, { RETURN_DOM_FRAGMENT: true, ALLOWED_TAGS: ['div'], ALLOWED_ATTR: ['data-settings'], ALLOW_DATA_ATTR: true }) as DocumentFragment;
-  const result = document.createDocumentFragment(), list = node('ul', 'kt-video-list');
-  const seen = new Set<string>();
-  source.querySelectorAll('[data-settings]').forEach(element => {
-    try {
-      const settings = object(JSON.parse(element.getAttribute('data-settings') ?? '{}'));
-      if (!Array.isArray(settings.tabs)) return;
-      for (const tab of settings.tabs) {
-        const item = object(tab), candidate = safeUrl(item.youtube_url, true);
-        const title = typeof item.title === 'string' ? item.title.trim() : '';
-        if (!candidate || !title) continue;
-        const url = new URL(candidate);
-        if (url.protocol !== 'https:' || !['youtube.com', 'www.youtube.com', 'youtu.be'].includes(url.hostname) || seen.has(url.href)) continue;
-        seen.add(url.href);
-        const li = node('li', 'kt-video-item'), link = node('a', '', title);
-        link.href = url.href; link.rel = 'noopener noreferrer'; li.append(link); list.append(li);
-      }
-    } catch { /* Ignore unsupported Elementor configurations. */ }
-  });
-  if (list.children.length) {
-    result.append(node('h2', '', 'Трейлъри и тийзъри'));
-    result.append(node('p', '', 'Отворете видеото в YouTube, за да го гледате.'));
-    result.append(list);
-  }
-  return result;
-}
 function errorMessage(target: HTMLElement, original: string): void {
   const box = node('div', 'kt-program-message');
   const text = node('p', '', 'Съдържанието не може да бъде заредено в момента. Моля, опитайте отново по-късно.');
   const link = node('a', 'kt-text-link', 'Към страницата в staging'); link.href = original;
   box.append(text, link); target.replaceChildren(box);
 }
-function card(row: Row, resource: Resource): HTMLElement | null {
+export function createContentCard(row: Row, resource: Resource): HTMLElement | null {
   if (!Number.isSafeInteger(row.id) || Number(row.id) <= 0) return null;
   const title = plain(rendered(row.title));
   if (!title) return null;
@@ -146,14 +120,61 @@ export function initSiteFeeds(): void {
     const limit = Math.min(24, Math.max(1, Number(target.dataset.limit) || 12));
     const pagination = target.dataset.pagination === 'true';
     let page = 1;
+    let search = '';
+    let category: number[] = [];
+    let season: number | null = null;
+    let configured = false;
+    let requestSequence = 0;
+    const setup = async () => {
+      if (configured) return;
+      if (target.dataset.currentSeason === 'true' && resource === 'spektakli') {
+        const seasons = await get('season', { per_page: '100', hide_empty: 'false' });
+        if (!Array.isArray(seasons.data)) throw new Error('Season list unavailable');
+        const active = seasons.data.map(object).find(item => item.name === 'Текущ сезон' && Number.isSafeInteger(item.id));
+        if (!active) throw new Error('Current season unavailable');
+        season = Number(active.id);
+        const filters = document.querySelector<HTMLElement>('[data-production-filters]');
+        if (filters) {
+          const result = await get('production-type', { per_page: '100', hide_empty: 'false' });
+          if (!Array.isArray(result.data)) throw new Error('Category list unavailable');
+          const terms = result.data.map(object);
+          const children = terms.find(item => item.name === 'Спектакли за деца');
+          const childId = Number(children?.id);
+          const childIds = terms.filter(item => Number(item.id) === childId || Number(item.parent) === childId).map(item => Number(item.id)).filter(Number.isSafeInteger);
+          const adultIds = terms.filter(item => item.name === 'За възрастни' || item.name === 'Семейни спектакли').map(item => Number(item.id)).filter(Number.isSafeInteger);
+          const groups: Array<[string, number[]]> = [['Всички', []], ['За деца', childIds], ['И за възрастни', adultIds]];
+          const nav = node('div', 'kt-category-filters');
+          nav.setAttribute('aria-label', 'Филтри за спектаклите');
+          for (const [index, [label, ids]] of groups.entries()) {
+            const button = node('button', '', label); button.type = 'button'; button.setAttribute('aria-pressed', String(index === 0));
+            if (index > 0 && !ids.length) button.disabled = true;
+            button.addEventListener('click', () => {
+              category = ids; page = 1;
+              nav.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+              void load();
+            });
+            nav.append(button);
+          }
+          filters.replaceChildren(nav);
+        }
+      }
+      configured = true;
+    };
     const load = async () => {
+      const sequence = ++requestSequence;
       target.setAttribute('aria-busy', 'true');
       target.replaceChildren(node('p', 'kt-program-message', 'Зареждаме съдържанието…'));
       try {
-        const result = await get(resource, { per_page: String(limit), page: String(page), _embed: 'wp:featuredmedia', _fields: 'id,title,excerpt,date,link,featured_media,_links,_embedded' });
+        await setup();
+        const params: Record<string, string> = { per_page: String(limit), page: String(page), _embed: 'wp:featuredmedia', _fields: 'id,title,excerpt,date,link,featured_media,_links,_embedded' };
+        if (season) params.season = String(season);
+        if (category.length) params['production-type'] = category.join(',');
+        if (search) params.search = search;
+        const result = await get(resource, params);
+        if (sequence !== requestSequence) return;
         if (!Array.isArray(result.data)) throw new Error('Unexpected data');
         const grid = node('div', 'kt-content-grid');
-        for (const row of result.data) { const item = card(object(row), resource); if (item) grid.append(item); }
+        for (const row of result.data) { const item = createContentCard(object(row), resource); if (item) grid.append(item); }
         target.replaceChildren();
         if (!grid.children.length) target.append(node('p', 'kt-program-message', 'Няма налични записи.'));
         else target.append(grid);
@@ -168,9 +189,18 @@ export function initSiteFeeds(): void {
         } else if (pagination && result.data.length === limit && result.totalPages === null) {
           target.append(node('p', 'kt-data-note', 'Не успяхме да потвърдим дали има още страници.'));
         }
-      } catch { errorMessage(target, resource === 'posts' ? `${origin}/новини/` : resource === 'spektakli' ? `${origin}/спектакли/` : `${origin}/`); }
-      finally { target.setAttribute('aria-busy', 'false'); }
+      } catch { if (sequence === requestSequence) errorMessage(target, resource === 'posts' ? `${origin}/новини/` : resource === 'spektakli' ? `${origin}/спектакли/` : `${origin}/`); }
+      finally { if (sequence === requestSequence) target.setAttribute('aria-busy', 'false'); }
     };
+    if (resource === 'posts' && pagination) {
+      const form = document.querySelector<HTMLFormElement>('[data-site-search]');
+      form?.addEventListener('submit', event => {
+        event.preventDefault();
+        const field = form.elements.namedItem('search');
+        search = field instanceof HTMLInputElement ? field.value.trim() : '';
+        page = 1; void load();
+      });
+    }
     void load();
   });
 }
@@ -181,15 +211,39 @@ export function initSitePages(): void {
     try {
       const result = await get(`pages/${id}`);
       const html = rendered(object(result.data).content);
-      if (target.dataset.videoList === 'true') {
-        const videos = videoLinks(html);
-        target.replaceChildren(videos);
-      } else target.replaceChildren(safeRich(html));
+      target.replaceChildren(safeRich(html));
       if (!target.textContent?.trim() && !target.querySelector('img')) target.append(node('p', 'kt-program-message', 'Няма налично съдържание.'));
       const note = node('p', 'kt-data-note');
       const link = node('a', '', 'Отворете оригиналната страница в staging'); link.href = `${origin}/?page_id=${id}`;
       note.append(link); target.append(note);
     } catch { errorMessage(target, `${origin}/?page_id=${id}`); }
+  });
+}
+export function initSiteVideos(): void {
+  document.querySelectorAll<HTMLElement>('[data-site-videos]').forEach(async target => {
+    try {
+      const seen = new Set<string>();
+      const list = node('ul', 'kt-video-list');
+      for (let page = 1; page <= 20; page++) {
+        const result = await get('spektakli', { per_page: '100', page: String(page), _fields: 'id,title,acf' });
+        if (!Array.isArray(result.data)) throw new Error('Unexpected videos data');
+        for (const value of result.data) {
+          const row = object(value), acf = object(row.acf), candidate = safeUrl(acf['spectacle-youtube'], true);
+          const title = plain(rendered(row.title));
+          if (!candidate || !title) continue;
+          const url = new URL(candidate);
+          if (url.protocol !== 'https:' || !['youtube.com', 'www.youtube.com', 'youtu.be'].includes(url.hostname) || seen.has(url.href)) continue;
+          seen.add(url.href);
+          const item = node('li', 'kt-video-item'), link = node('a', '', title);
+          link.href = url.href; link.rel = 'noopener noreferrer'; item.append(link); list.append(item);
+        }
+        if (result.data.length < 100 || (result.totalPages !== null && page >= result.totalPages)) break;
+        if (result.totalPages === null || page === 20) throw new Error('Videos pagination unconfirmed');
+      }
+      target.replaceChildren();
+      if (!list.children.length) target.append(node('p', 'kt-program-message', 'Няма налични видеа.'));
+      else { target.append(node('p', 'kt-video-intro', 'Отворете видеото в YouTube, за да го гледате.')); target.append(list); }
+    } catch { errorMessage(target, `${origin}/видео/`); }
   });
 }
 export function initSiteDetails(): void {
@@ -204,7 +258,7 @@ export function initSiteDetails(): void {
       const row = object(result.data), title = plain(rendered(row.title));
       if (!title) throw new Error('Missing title');
       const heroTitle = document.querySelector<HTMLElement>('#program-title');
-      if (heroTitle) { const dot = node('span', 'kt-title-dot', '.'); heroTitle.replaceChildren(document.createTextNode(title), dot); }
+      if (heroTitle) heroTitle.textContent = title;
       document.title = `${title} | Куклен театър – Русе`;
       const content = node('article', 'kt-editorial');
       const image = thumbnail(row);
@@ -221,7 +275,57 @@ export function initSiteDetails(): void {
         content.append(node('p', 'kt-data-note', 'Информацията за билетите трябва да бъде потвърдена от театъра.'));
         const source = safeUrl(row.link, false);
         if (source) { const link = node('a', 'kt-text-link', 'Оригинална страница на представлението'); link.href = source; content.append(link); }
-      } else content.append(safeRich(rendered(row.content)));
+      } else {
+        if (resource === 'posts' && typeof row.date === 'string') {
+          const localDate = /^\d{4}-\d{2}-\d{2}/.exec(row.date)?.[0];
+          const date = localDate ? new Date(`${localDate}T12:00:00Z`) : null;
+          if (date && !Number.isNaN(date.getTime())) {
+            const label = new Intl.DateTimeFormat('bg-BG', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+            const time = node('time', 'kt-detail-date', label); time.dateTime = localDate ?? ''; content.append(time);
+          }
+        }
+        if (resource === 'spektakli') {
+          const acf = object(row.acf), meta = node('div', 'kt-production-meta');
+          if (typeof acf.age === 'number' && Number.isFinite(acf.age) && acf.age >= 0) meta.append(node('span', '', `За деца ${acf.age}+`));
+          if (typeof acf.duration === 'number' && Number.isFinite(acf.duration) && acf.duration > 0) meta.append(node('span', '', `${acf.duration} мин.`));
+          if (typeof acf.spectacle_avtor === 'string' && acf.spectacle_avtor.trim()) meta.append(node('span', '', acf.spectacle_avtor.trim()));
+          if (meta.children.length) content.append(meta);
+        }
+        content.append(safeRich(rendered(row.content)));
+        if (resource === 'spektakli') {
+          const acf = object(row.acf);
+          for (const [key, label] of [['spectacle-team', 'Творчески екип'], ['special_info', 'Допълнителна информация']] as const) {
+            const value = acf[key];
+            if (typeof value !== 'string' || !plain(value)) continue;
+            const section = node('section', 'kt-production-section');
+            section.append(node('h2', '', label), safeRich(value)); content.append(section);
+          }
+          const video = safeUrl(acf['spectacle-youtube'], true);
+          if (video) {
+            const url = new URL(video);
+            if (url.protocol === 'https:' && ['youtube.com', 'www.youtube.com', 'youtu.be'].includes(url.hostname)) {
+              const link = node('a', 'kt-text-link', 'Гледайте трейлър'); link.href = url.href; link.rel = 'noopener noreferrer';
+              const section = node('section', 'kt-production-section'); section.append(node('h2', '', 'Видео'), link); content.append(section);
+            }
+          }
+          const related = Array.isArray(acf.related_programa) ? acf.related_programa.filter((value): value is number => Number.isSafeInteger(value) && value > 0).slice(0, 100) : [];
+          if (related.length) {
+            const section = node('section', 'kt-production-section');
+            section.append(node('h2', '', 'Предстоящи представления'));
+            try {
+              const response = await get('programa', { include: related.join(','), per_page: '100', _fields: 'id,title,acf' });
+              if (!Array.isArray(response.data)) throw new Error('Related programme unavailable');
+              const performances = response.data.map(normalizePerformance).filter((event): event is Performance => event !== null).filter(event => event.date >= sofiaToday()).sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99:99').localeCompare(b.time ?? '99:99'));
+              if (performances.length) {
+                const list = node('ul', 'kt-event-list');
+                for (const event of performances) list.append(createEventCard(event, `/програма/представление/?id=${event.id}`));
+                section.append(list);
+              } else section.append(node('p', '', 'Няма обявени предстоящи представления.'));
+            } catch { section.append(node('p', '', 'Датите временно не могат да бъдат заредени.')); }
+            content.append(section);
+          }
+        }
+      }
       if (!content.textContent?.trim()) content.append(node('p', 'kt-program-message', 'Няма наличен текст.'));
       const backLinks: Record<Resource, [string, string]> = { posts: ['Към всички новини', '/новини/'], spektakli: ['Към всички спектакли', '/спектакли/'], programa: ['Към програмата', '/програма/'], ekip: ['Към екипа', '/екип/'], sponsors: ['Към партньорите', '/sponsors/'] };
       const back = node('a', 'kt-text-link', backLinks[resource][0]); back.href = backLinks[resource][1];

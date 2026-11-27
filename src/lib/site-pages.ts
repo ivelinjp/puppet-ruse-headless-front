@@ -1,4 +1,4 @@
-export type PageKind = 'program' | 'collection' | 'editorial' | 'detail';
+export type PageKind = 'program' | 'collection' | 'editorial' | 'detail' | 'videos';
 export interface SitePage {
   path: string;
   title: string;
@@ -10,11 +10,11 @@ export interface SitePage {
 
 // IDs and menu paths were read from staging on 27 November 2026.
 export const sitePages: SitePage[] = [
-  { path: 'програма', title: 'Програма', lead: 'Предстоящи срещи с театъра.', kind: 'program' },
-  { path: 'новини', title: 'Новини', lead: 'Истории, събития и новини от нашия театър.', kind: 'collection', resource: 'posts' },
-  { path: 'спектакли', title: 'Спектакли', lead: 'Истории за малки и големи зрители.', kind: 'collection', resource: 'spektakli' },
+  { path: 'програма', title: 'Програма', lead: 'Изберете спектакъл и удобен ден за театър.', kind: 'program' },
+  { path: 'новини', title: 'Новини', lead: 'Последни публикации от театъра', kind: 'collection', resource: 'posts' },
+  { path: 'спектакли', title: 'Спектакли в репертоара', lead: 'Всички заглавия на театъра, които може да гледате през настоящия театрален сезон, с подробна информация за постановките ни за деца и възрастни.', kind: 'collection', resource: 'spektakli' },
   { path: 'архив-представления', title: 'Архив представления', lead: 'Нашите спектакли през годините.', kind: 'editorial', pageId: 209 },
-  { path: 'видео', title: 'Видео', lead: 'Поглед към историите на сцената.', kind: 'editorial', pageId: 9166 },
+  { path: 'видео', title: 'Видео', lead: 'Трейлъри и тийзъри от спектаклите.', kind: 'videos' },
   { path: 'екип', title: 'Екип', lead: 'Хората, които създават магията на театъра.', kind: 'collection', resource: 'ekip' },
   { path: 'за-нас/история', title: 'История', lead: 'Началото и пътят на Куклен театър – Русе.', kind: 'editorial', pageId: 200 },
   { path: 'за-нас/награди-и-участия', title: 'Награди и участия', lead: 'Отличията на театъра и неговите творци.', kind: 'editorial', pageId: 7752 },
@@ -25,6 +25,7 @@ export const sitePages: SitePage[] = [
   { path: 'за-нас/профил-на-купувача', title: 'Профил на купувача', lead: 'Информация за обществени поръчки.', kind: 'editorial', pageId: 198 },
   { path: 'за-вас', title: 'За Вас', lead: 'Полезна информация преди посещението ви.', kind: 'editorial', pageId: 194 },
   { path: 'контакти', title: 'Контакти и билетна каса', lead: 'Свържете се с нас или заповядайте на място.', kind: 'editorial', pageId: 196 },
+  { path: 'билети', title: 'Билети за театър', lead: 'Информация за билетите и посещенията.', kind: 'editorial', pageId: 9270 },
   { path: 'спектакли/детайли', title: 'Спектакъл', lead: 'Историята зад представлението.', kind: 'detail', resource: 'spektakli' },
   { path: 'новини/статия', title: 'Новина', lead: 'От нашия театър.', kind: 'detail', resource: 'posts' },
   { path: 'програма/представление', title: 'Представление', lead: 'Част от нашата програма.', kind: 'detail', resource: 'programa' },

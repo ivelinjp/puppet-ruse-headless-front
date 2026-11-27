@@ -1,0 +1,10 @@
+---
+interface Props { idPrefix?: string }
+const { idPrefix = 'program' } = Astro.props;
+---
+<form class="kt-program-filters" data-program-filters role="search">
+  <div><label for={`${idPrefix}-month`}>Месец</label><input id={`${idPrefix}-month`} type="month" name="month" /></div>
+  <div class="kt-program-search"><label for={`${idPrefix}-query`}>Потърсете спектакъл</label><input id={`${idPrefix}-query`} type="search" name="query" placeholder="Име на спектакъл" /></div>
+  <button type="submit">Търси</button>
+  <button type="reset" class="kt-filter-reset">Изчисти</button>
+</form>
