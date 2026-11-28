@@ -1,76 +1,43 @@
-import { normalizePerformance, sofiaToday, type Performance } from '../lib/program';
+import { demoEvents, formatDemoDate, type DemoEvent } from '../lib/program';
 
-const endpoint = 'https://staging1.ijpweb.eu/wp-json/wp/v2/programa';
-
-async function loadProgram(): Promise<{ performances: Performance[]; skipped: number }> {
-  const performances: Performance[] = [];
-  let skipped = 0;
-  for (let page = 1; page <= 20; page++) {
-    const url = new URL(endpoint);
-    url.search = new URLSearchParams({ per_page: '100', page: String(page), _fields: 'id,title,acf' }).toString();
-    const response = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(14000) });
-    if (!response.ok) throw new Error('Program request failed');
-    const data: unknown = await response.json();
-    if (!Array.isArray(data)) throw new Error('Unexpected response');
-    for (const row of data) {
-      const event = normalizePerformance(row);
-      if (event) performances.push(event); else skipped++;
-    }
-    if (data.length < 100) return { performances, skipped };
-    const pages = Number(response.headers.get('X-WP-TotalPages'));
-    if (Number.isInteger(pages) && pages > 0 && page >= pages) return { performances, skipped };
-    if (!response.headers.has('X-WP-TotalPages')) throw new Error('Pagination could not be verified');
-  }
-  throw new Error('Pagination limit reached');
-}
-
-function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
-  node.className = className;
+  if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 }
 
-function plainTitle(html: string): string {
-  const area = document.createElement('textarea');
-  area.innerHTML = html.replace(/<[^>]*>/g, '');
-  return area.value.trim();
-}
-
-export function createEventCard(event: Performance): HTMLLIElement {
-  const item = element('li', 'kt-event-card');
-  const date = new Date(`${event.date}T12:00:00Z`);
-  const dateText = new Intl.DateTimeFormat('bg-BG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
-  const dateEl = element('time', 'kt-event-date', dateText);
-  dateEl.dateTime = event.date;
-  const details = element('div', 'kt-event-details');
-  details.append(element('h3', 'kt-event-title', plainTitle(event.title)));
-  details.append(element('p', 'kt-event-time', event.time ? `${event.time} ч.` : 'Часът не е посочен'));
-  item.append(dateEl, details);
+export function createEventCard(event: DemoEvent): HTMLLIElement {
+  const item = el('li', 'kt-event-card');
+  item.append(el('div', 'kt-event-poster kt-event-poster-placeholder', '✳'));
+  const details = el('div', 'kt-event-details');
+  const dateTime = el('div', 'kt-event-datetime');
+  dateTime.append(el('time', 'kt-event-date', formatDemoDate(event.date)));
+  if (event.time) dateTime.append(el('span', 'kt-event-time', `от ${event.time} ч.`));
+  details.append(dateTime, el('h3', 'kt-event-title', event.title));
+  if (event.note) details.append(el('p', 'kt-event-note', event.note));
+  if (event.category) details.append(el('span', 'kt-ticket-state', event.category));
+  item.append(details);
   return item;
 }
 
-export async function initProgram(): Promise<void> {
-  const root = document.querySelector<HTMLElement>('[data-program]');
+export function renderDemoEvents(target: ParentNode | null, events: DemoEvent[] = demoEvents): void {
+  if (!target) return;
+  const list = target instanceof HTMLUListElement ? target : target.querySelector<HTMLUListElement>('[data-demo-events]');
+  if (!list) return;
+  list.replaceChildren(...events.map(createEventCard));
+}
+
+export function createDemoDateSlot(event: DemoEvent): HTMLLIElement {
+  const item = el('li', 'kt-date-slot');
+  item.append(el('time', 'kt-date-slot-date', formatDemoDate(event.date)));
+  if (event.time) item.append(el('span', 'kt-date-slot-time', `от ${event.time} ч.`));
+  item.append(el('p', 'kt-date-slot-note', event.note || 'Демонстрационен запис'));
+  return item;
+}
+
+export function renderDemoProgram(root: ParentNode | null): void {
   if (!root) return;
-  try {
-    const { performances, skipped } = await loadProgram();
-    const today = sofiaToday();
-    const upcoming = performances.filter(event => event.date >= today).sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '99:99').localeCompare(b.time ?? '99:99') || a.id - b.id);
-    root.replaceChildren();
-    if (skipped) root.append(element('p', 'kt-program-warning', 'Някои записи не могат да бъдат показани заради непълни или неразпознати данни.'));
-    if (!upcoming.length) {
-      root.append(element('p', 'kt-program-message', skipped ? 'Няма други представления с разпозната дата.' : 'Няма предстоящи представления в получената програма.'));
-    } else {
-      const list = element('ul', 'kt-event-list');
-      for (const event of upcoming) {
-        list.append(createEventCard(event));
-      }
-      root.append(list);
-    }
-  } catch {
-    root.replaceChildren(element('p', 'kt-program-message', 'Програмата не може да бъде заредена в момента. Моля, опитайте отново по-късно.'));
-  } finally {
-    root.setAttribute('aria-busy', 'false');
-  }
+  const events = root.querySelector<HTMLElement>('[data-demo-events]');
+  renderDemoEvents(events);
 }

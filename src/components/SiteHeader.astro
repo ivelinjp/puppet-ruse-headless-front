@@ -1,0 +1,36 @@
+---
+import { appPath } from '../lib/app-path';
+const currentPath = Astro.url.pathname;
+const active = (path: `/${string}`) => currentPath === appPath(path) || (path !== '/' && currentPath.startsWith(appPath(path)));
+const groups = [
+  { title: 'Страници', items: [{ href: '/програма/', label: 'Програма' }, { href: '/спектакли/', label: 'Спектакли' }, { href: '/новини/', label: 'Новини' }] },
+  { title: 'За театъра', items: [{ href: '/екип/', label: 'Екип' }, { href: '/за-нас/', label: 'За нас' }, { href: '/контакти/', label: 'Контакти' }] },
+] as const;
+---
+<header class="kt-header" id="site-header" data-site-header>
+  <div class="kt-header-brand"><div class="kt-container kt-header-inner">
+    <a class="kt-brand" href={appPath('/')} aria-label="Puppetruse — начало">
+      <img class="kt-brand-light" src="/assets/logos/kuklen-teatar-ruse-state-puppet-theatre-ruse-logo-horizontal.svg" alt="" width="1920" height="716" />
+      <img class="kt-brand-dark" src="/assets/logos/logo-horizontal-white-text.svg" alt="" width="1920" height="716" />
+    </a>
+    <div class="kt-header-actions">
+      <div class="kt-header-theme"><label class="kt-theme-label" for="site-theme">Тема</label><select id="site-theme" data-theme-control><option value="auto">Автоматична</option><option value="light">Светла</option><option value="dark">Тъмна</option></select></div>
+      <a class="kt-header-tickets" href={appPath('/ui/components/')}>Компоненти <span aria-hidden="true">↗</span></a>
+      <button class="kt-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" data-menu-toggle hidden><span class="kt-menu-icon" aria-hidden="true"></span><span class="kt-menu-label" data-menu-label>Меню</span></button>
+    </div>
+  </div></div>
+  <div class="kt-menu-backdrop" data-menu-backdrop hidden></div>
+  <div class="kt-header-menu" id="site-navigation" data-menu-panel><div class="kt-container">
+    <div class="kt-drawer-heading" id="drawer-title" data-menu-heading hidden><strong>Навигация</strong><button class="kt-drawer-close" type="button" data-menu-close aria-label="Затвори менюто">✕</button></div>
+    <nav class="kt-navigation" aria-label="Основна навигация">
+      <a href={appPath('/')} aria-current={active('/') ? 'page' : undefined}>Начало</a>
+      {groups.map(group => <details><summary>{group.title}</summary><div class="kt-submenu">{group.items.map(item => <a href={appPath(item.href)} aria-current={active(item.href) ? 'page' : undefined}>{item.label}</a>)}</div></details>)}
+      <a href={appPath('/ui/')} aria-current={active('/ui/') ? 'page' : undefined}>Дизайн система</a>
+    </nav>
+    <div class="kt-drawer-theme"><label for="drawer-theme">Тема на сайта</label><select id="drawer-theme" data-theme-control><option value="auto">Автоматична</option><option value="light">Светла</option><option value="dark">Тъмна</option></select></div>
+  </div></div>
+</header>
+<script>
+  import { initNavigation } from '../scripts/navigation';
+  initNavigation();
+</script>

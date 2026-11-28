@@ -1,0 +1,15 @@
+---
+import { appPath } from '../lib/app-path';
+interface Props { showFriends?: boolean }
+const { showFriends = true } = Astro.props;
+---
+<footer class="kt-footer" id="site-footer">
+  {showFriends && <section class="kt-friends" aria-labelledby="friends-title"><div class="kt-container kt-friends-inner"><div><p class="kt-footer-kicker">Споделена система</p><h2 id="friends-title">Компоненти за многократна употреба</h2><a href={appPath('/ui/components/')}>Разгледайте каталога <span aria-hidden="true">→</span></a></div><div class="kt-friends-list" aria-label="Ценности"><span>Семантичен HTML</span><span>Адаптивен дизайн</span><span>Достъпност</span></div></div></section>}
+  <div class="kt-container kt-footer-grid">
+    <div class="kt-footer-intro"><a class="kt-footer-wordmark" href={appPath('/')} aria-label="Puppetruse — начало">Puppetruse<br /><strong>Design System</strong></a><p>Astro основа с HTML-first компоненти.</p></div>
+    <div><h2>Примери</h2><nav aria-label="Примерни страници"><a href={appPath('/програма/')}>Програма</a><a href={appPath('/спектакли/')}>Спектакли</a><a href={appPath('/новини/')}>Новини</a></nav></div>
+    <div><h2>Библиотека</h2><nav aria-label="Библиотека с компоненти"><a href={appPath('/ui/')}>Дизайн система</a><a href={appPath('/ui/components/')}>Компонентен каталог</a><a href={appPath('/html/program-notice.html')}>Чист HTML пример</a></nav></div>
+    <div><h2>Технологии</h2><p>Astro · HTML · CSS · TypeScript</p><p>Локални демонстрационни данни</p></div>
+  </div>
+  <div class="kt-container kt-footer-bottom"><span>Примерна основа за разработка.</span><a href="#main">Към началото на съдържанието ↑</a></div>
+</footer>

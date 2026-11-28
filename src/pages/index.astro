@@ -1,22 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProgramHero from '../components/ProgramHero.astro';
+import ProgramNotice from '../components/ProgramNotice.astro';
+import HomeShortcut from '../components/HomeShortcut.astro';
+import { appPath } from '../lib/app-path';
 ---
-<BaseLayout title="Програма">
-  <ProgramHero />
-  <section class="kt-program kt-container" aria-labelledby="upcoming-title">
-    <div class="kt-section-heading">
-      <div><p class="kt-section-kicker">На сцената</p><h2 id="upcoming-title">Предстоящи представления</h2></div>
-      <span class="kt-label">Програма</span>
-    </div>
-    <div class="kt-program-source">Данни от тестовата WordPress среда · Съдържанието е за преглед</div>
-    <div data-program aria-live="polite" aria-busy="true">
-      <p class="kt-program-message">Зареждаме програмата…</p>
-    </div>
-    <noscript><p class="kt-program-message">За зареждане на програмата е необходим JavaScript. Можете да посетите <a href="https://staging1.ijpweb.eu/">тестовата среда</a>.</p></noscript>
-  </section>
+<BaseLayout title="Начало" description="Чиста Astro основа с Puppetruse Design System." showFriends={false}>
+  <ProgramHero title="Куклен театър – Русе" description="Истории, които оживяват на сцената." />
+  <section class="kt-home-intro" aria-labelledby="intro-title"><div class="kt-container"><h2 id="intro-title">Изградете следващата си страница</h2><p class="kt-home-intro-text">Това е чиста отправна точка за Astro страници и компоненти. Примерите са локални и могат да бъдат заменени със съдържание от бъдещ източник.</p>
+    <div class="kt-home-shortcuts"><HomeShortcut href={appPath('/програма/')} title="Програма" description="Примерен листинг" variant="program" /><HomeShortcut href={appPath('/спектакли/')} title="Спектакли" description="Компоненти и шаблони" variant="tickets" /><HomeShortcut href={appPath('/ui/components/')} title="Дизайн система" description="Разгледайте каталога" variant="office" /></div>
+    <div class="kt-home-end"><a href={appPath('/ui/')}>Отворете UI каталога →</a></div>
+  </div></section>
+  <section class="kt-home-section kt-container" aria-labelledby="notice-title"><h2 id="notice-title">Локален пример</h2><div class="kt-heading-line"></div><ProgramNotice title="Без CMS зависимости" message="Страниците използват демонстрационно съдържание. Можете да добавите свои данни и интеграции по-късно." /></section>
 </BaseLayout>
-<script>
-  import { initProgram } from '../scripts/program';
-  initProgram();
-</script>

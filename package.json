@@ -9,7 +9,17 @@
     "test": "node --test tests/*.test.mjs",
     "preview": "astro preview"
   },
-  "engines": { "node": ">=22.22.0" },
-  "dependencies": { "astro": "^7.4.0", "tailwindcss": "^4.0.0", "@tailwindcss/vite": "^4.0.0" },
-  "devDependencies": { "@astrojs/check": "^0.9.0", "typescript": "^5.9.0" }
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "astro": "^7.4.0",
+    "dompurify": "^3.5.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "typescript": "^5.9.0"
+  }
 }

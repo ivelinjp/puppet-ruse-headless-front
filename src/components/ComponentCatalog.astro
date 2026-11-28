@@ -1,0 +1,42 @@
+---
+import { appPath } from '../lib/app-path';
+import ProgramHero from './ProgramHero.astro';
+import ProgramNotice from './ProgramNotice.astro';
+import ProgramFilters from './ProgramFilters.astro';
+import HomeShortcut from './HomeShortcut.astro';
+import '../styles/component-catalog.css';
+const events = [
+  { day: '9', month: 'декември 2026', weekday: 'сряда', time: '11:00', title: 'Примерно представление', note: 'Демонстрационна бележка' },
+  { day: '12', month: 'декември 2026', weekday: 'събота', time: '18:00', title: 'История за малки и големи', note: 'Fixture за дълго заглавие и адаптивна картичка' },
+];
+---
+<section class="kt-catalog kt-container" aria-labelledby="catalog-title">
+  <p class="kt-catalog-kicker">Puppetruse · дизайн система</p>
+  <h1 id="catalog-title">Компонентен каталог</h1>
+  <p class="kt-catalog-lead">Статични примери за споделени Astro компоненти, токени и шаблони.</p>
+  <nav class="kt-catalog-nav" aria-label="Съдържание на каталога"><a href="#foundations">Основи</a><a href="#navigation">Навигация</a><a href="#programme">Програма</a><a href="#content">Карти</a><a href="#states">Състояния</a></nav>
+
+  <section class="kt-catalog-block" id="foundations" aria-labelledby="foundations-title">
+    <h2 id="foundations-title">Основи</h2><p>Цветове, типография, бутони и повърхности.</p>
+    <div class="kt-catalog-logo"><img src="/assets/logos/kuklen-teatar-ruse-state-puppet-theatre-ruse-logo-horizontal.svg" alt="Държавен куклен театър Русе" width="240" height="90" /></div>
+    <div class="kt-swatches"><div><span style="background:#0b0049"></span>Тъмносиньо</div><div><span style="background:#ffb700"></span>Жълто</div><div><span style="background:#ff8c00"></span>Оранжево</div><div><span style="background:#db006c"></span>Розово</div><div><span style="background:#5c0079"></span>Лилаво</div><div><span style="background:var(--kt-color-text)"></span>Текст</div><div><span style="background:var(--kt-color-canvas)"></span>Фон</div><div><span style="background:var(--kt-color-surface)"></span>Повърхност</div></div>
+    <div class="kt-catalog-surface"><h3>Заглавие на компонент</h3><p>Основен текст за описание на спектакъл или новина.</p><div class="kt-catalog-actions"><a class="kt-ticket-action" href="#programme">Основно действие</a><a class="kt-event-more" href="#content">Вторично действие</a><span class="kt-ticket-state">Демонстрационно състояние</span></div></div>
+  </section>
+
+  <section class="kt-catalog-block" id="navigation" aria-labelledby="navigation-title"><h2 id="navigation-title">Навигация и shell</h2><p>Горният и долният край на страницата използват общи Astro компоненти. Менюто е с progressive enhancement и native disclosure елементи.</p><a class="kt-text-link" href={appPath('/')}>Към началната страница</a></section>
+
+  <section class="kt-catalog-block" id="programme" aria-labelledby="programme-title">
+    <h2 id="programme-title">Заглавие и контроли</h2><p>Формата е примерен визуален договор; няма свързан източник на данни.</p>
+    <ProgramHero titleId="catalog-hero-title" title="Програма" description="Примерен текст за въвеждане в страницата." headingLevel="h3" />
+    <ProgramFilters idPrefix="catalog-program" />
+    <div class="kt-day-group"><div class="kt-day-heading" data-weekday="3"><time class="kt-day-badge" datetime="2026-12-09"><strong>9</strong><span>декември 2026</span></time><div class="kt-day-info"><h4>сряда</h4><p>1 представление</p></div></div>
+      <ul class="kt-event-list">{events.map(event => <li class="kt-event-card"><div class="kt-event-poster kt-event-poster-placeholder" aria-hidden="true">✳</div><div class="kt-event-details"><div class="kt-event-datetime"><time class="kt-event-date" datetime={`2026-12-${event.day}`}>{event.day} {event.month}</time><span class="kt-event-time">от {event.time} ч.</span></div><h3 class="kt-event-title">{event.title}</h3><p class="kt-event-note">{event.note}</p><div class="kt-event-actions"><a class="kt-event-more" href={appPath('/спектакли/')}>Примерен детайл</a><span class="kt-ticket-state">Демонстрация — без покупка</span></div></div></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="kt-catalog-block" id="content" aria-labelledby="content-title"><h2 id="content-title">Карти и шаблони</h2><p>Използвайте еднакви повърхности за новини, спектакли и профили.</p><div class="kt-content-grid">{['Новина', 'Спектакъл', 'Профил'].map((title, index) => <article class="kt-content-card"><div class="kt-card-placeholder" aria-hidden="true">{index + 1}</div><div class="kt-card-body"><span class="kt-card-meta">Демонстрационна категория</span><h3 class="kt-card-title"><a href={appPath('/ui/')}>{title} — примерен запис</a></h3><p class="kt-card-excerpt">Текст за преглед на типография, отстояния и responsive поведение.</p></div></article>)}</div><div class="kt-catalog-grid"><HomeShortcut href={appPath('/ui/')} title="Към каталога" description="Разгледайте компонентите" variant="program" /></div></section>
+
+  <section class="kt-catalog-block" id="states" aria-labelledby="states-title"><h2 id="states-title">Състояния</h2><div class="kt-catalog-cards"><article class="kt-program-message"><h3>Празен резултат</h3><p>Няма записи за избрания fixture филтър.</p></article><article class="kt-program-warning"><h3>Демонстрационна бележка</h3><p>Пример за предупреждение без CMS зависимост.</p></article><article class="kt-program-message"><h3>Зареждане</h3><p>Добави собствен loading компонент, ако страницата има асинхронни данни.</p></article></div><ProgramNotice title="Примерно съобщение" message="Компонентът приема текст чрез Astro props." /></section>
+
+  <p class="kt-catalog-note">Всички записи са fixtures. <a href={appPath('/html/program-notice.html')}>Самостоятелен HTML пример</a></p>
+</section>

@@ -1,0 +1,13 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  description: string;
+  variant: 'program' | 'tickets' | 'office';
+}
+const { href, title, description, variant } = Astro.props;
+---
+<a class:list={['kt-home-shortcut', `kt-home-shortcut--${variant}`]} href={href}>
+  <strong>{title}</strong>
+  <span>{description}</span>
+</a>
