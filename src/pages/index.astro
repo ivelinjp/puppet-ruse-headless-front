@@ -4,6 +4,7 @@ import ProgramHero from '../components/ProgramHero.astro';
 import ProgramNotice from '../components/ProgramNotice.astro';
 import HomeShortcut from '../components/HomeShortcut.astro';
 import { appPath } from '../lib/app-path';
+import LoadingState from '../components/LoadingState.astro';
 ---
 <BaseLayout title="Начало" description="Чиста Astro основа с Puppetruse Design System." showFriends={false}>
   <ProgramHero title="Куклен театър – Русе" description="Истории, които оживяват на сцената." />
@@ -13,3 +14,4 @@ import { appPath } from '../lib/app-path';
   </div></section>
   <section class="kt-home-section kt-container" aria-labelledby="notice-title"><h2 id="notice-title">Локален пример</h2><div class="kt-heading-line"></div><ProgramNotice title="Без CMS зависимости" message="Страниците използват демонстрационно съдържание. Можете да добавите свои данни и интеграции по-късно." /></section>
 </BaseLayout>
+<LoadingState />
