@@ -29,4 +29,5 @@ assert.equal(manifest.scope, mount);
 localAsset(manifest.start_url);
 for (const { src } of manifest.icons) localAsset(src);
 assert.ok(existsSync(path.join(dist, 'worker.js')));
+for (const weight of ['Regular', 'ExtraBold']) localAsset(`${mount}assets/fonts/Akrobat-${weight}.woff2`);
 console.log(`Checked ${routeFiles.length} routes, local links, PWA and staging robots metadata.`);

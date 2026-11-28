@@ -3,6 +3,7 @@ import '../../design-system/css/site.css';
 import '../../design-system/css/site-pages.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import MobileNavigation from '../components/MobileNavigation.astro';
 import { appPath } from '../lib/app-path';
 interface Props { title: string }
 const { title } = Astro.props;
@@ -16,6 +17,12 @@ const { title } = Astro.props;
     <link rel="manifest" href={appPath('/manifest.webmanifest')} />
     <link rel="apple-touch-icon" href={appPath('/assets/icons/icon-192.png')} />
     <link rel="icon" type="image/svg+xml" href={appPath('/assets/logos/logo-KT-Ruse-no-text.svg')} />
+    <script is:inline>
+      let theme;
+      try { theme = localStorage.getItem('puppetruse-theme'); } catch {}
+      document.documentElement.dataset.theme = theme === 'dark' ||
+        (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    </script>
     <title>{title} | Куклен театър – Русе</title>
     <script>
       import { initTheme } from '../scripts/theme';
@@ -35,6 +42,7 @@ const { title } = Astro.props;
     <SiteHeader />
     <main id="main"><slot /></main>
     <SiteFooter />
+    <MobileNavigation />
   </body>
 </html>
 
