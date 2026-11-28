@@ -16,7 +16,7 @@ export function normalizePerformance(input: unknown): Performance | null {
   const year = Number(raw.slice(0, 4)), month = Number(raw.slice(4, 6)), day = Number(raw.slice(6, 8));
   const date = new Date(Date.UTC(year, month - 1, day));
   if (year < 1900 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
-  const match = typeof acf.event_time === 'string' ? /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(acf.event_time) : null;
+  const match = typeof acf.event_time === 'string' ? /^(\d{2}):(\d{2})(?::[0-5]\d)?$/.exec(acf.event_time) : null;
   const time = match && Number(match[1]) < 24 && Number(match[2]) < 60 ? `${match[1]}:${match[2]}` : null;
   return { id: row.id as number, title, date: `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}`, time };
 }

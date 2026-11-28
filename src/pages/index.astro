@@ -1,4 +1,5 @@
 ---
+import LoadingState from '../components/LoadingState.astro';
 import { appPath } from '../lib/app-path';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeShortcut from '../components/HomeShortcut.astro';
@@ -22,23 +23,23 @@ import HomeShortcut from '../components/HomeShortcut.astro';
   </section>
   <section class="kt-home-section kt-home-program"><div class="kt-container">
     <h2>Предстоящо</h2><p>Независимо дали търсите забавления за децата си в Русе или качествени театрални моменти, при нас ще откриете всичко това – уют, вълшебство и радост за малки и големи.</p><div class="kt-heading-line"></div>
-    <div data-program data-limit="4" aria-live="polite" aria-busy="true"><p class="kt-program-message">Зареждаме програмата…</p></div>
+    <div data-program data-limit="4" aria-live="polite" aria-busy="true"><LoadingState message="Зареждаме програмата…" /></div>
     <p class="kt-home-end"><a class="kt-outline-link" href={appPath('/програма/')}>Вижте програмата »</a></p>
     <noscript><p>Програмата се зарежда с JavaScript. <a href="https://staging1.ijpweb.eu/програма/">Виж програмата в staging</a>.</p></noscript>
   </div></section>
   <section class="kt-home-section kt-home-news"><div class="kt-container">
     <h2>Последни новини</h2><p>Какво се случва на сцената и зад кулисите</p><div class="kt-heading-line"></div>
-    <div data-site-feed data-resource="posts" data-limit="3" aria-live="polite"><p class="kt-program-message">Зареждаме новините…</p></div>
+    <div data-site-feed data-resource="posts" data-limit="3" aria-live="polite"><LoadingState message="Зареждаме новините…" /></div>
     <p class="kt-home-end"><a class="kt-outline-link" href={appPath('/новини/')}>Всички новини »</a></p>
   </div></section>
   <section class="kt-home-section kt-home-repertoire"><div class="kt-container">
     <h2>Репертоар</h2><p>Избрани заглавия от настоящия сезон</p><div class="kt-heading-line"></div>
-    <div data-site-feed data-resource="spektakli" data-limit="4" data-current-season="true" aria-live="polite"><p class="kt-program-message">Зареждаме спектаклите…</p></div>
+    <div data-site-feed data-resource="spektakli" data-limit="4" data-current-season="true" aria-live="polite"><LoadingState message="Зареждаме спектаклите…" /></div>
     <p class="kt-home-end"><a class="kt-outline-link kt-outline-link--light" href={appPath('/спектакли/')}>Виж всички »</a></p>
   </div></section>
   <section class="kt-home-section kt-home-team"><div class="kt-container">
     <h2>Нашият екип</h2><div class="kt-heading-line"></div>
-    <div data-site-feed data-resource="ekip" data-limit="5" aria-live="polite"><p class="kt-program-message">Зареждаме екипа…</p></div>
+    <div data-site-feed data-resource="ekip" data-limit="5" aria-live="polite"><LoadingState message="Зареждаме екипа…" /></div>
     <p class="kt-home-end"><a class="kt-outline-link kt-outline-link--light" href={appPath('/екип/')}>Виж всички »</a></p>
   </div></section>
 </BaseLayout>

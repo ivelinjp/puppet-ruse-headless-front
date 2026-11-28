@@ -21,9 +21,37 @@ const server = createServer(async (req,res) => {
   const browser = await chromium.launch({ executablePath:process.env.CHROME_EXECUTABLE,args:['--no-sandbox','--no-zygote','--single-process'] });
   try {
     const page = await browser.newPage({viewport:{width:390,height:844}});
-    await page.route('https://staging1.ijpweb.eu/**', route => route.abort());
+    const checkout = 'https://www.entase.com/book?eid=event-1';
+    const event = {
+      id: 17, title: { rendered: 'Спектакъл с два часа' }, acf: {
+        event_date: '20991129', event_time: '11:00', event_extra_time: '12:30',
+        is_box_office_only: false, is_sold_out: false, entase_status: '1',
+        entase_event_id: 'event-1', ticket_link: checkout,
+      },
+    };
+    const cancelled = {
+      ...event, id: 18, title: { rendered: 'Отменено представление' },
+      acf: { ...event.acf, event_time: '18:00', event_extra_time: '', entase_status: '4' },
+    };
+    let releaseProgramme;
+    const programmeGate = new Promise(resolve => { releaseProgramme = resolve; });
+    await page.route('https://staging1.ijpweb.eu/**', async route => {
+      const pathname = new URL(route.request().url()).pathname;
+      const rows = {
+        '/wp-json/wp/v2/programa': [event, cancelled],
+        '/wp-json/wp/v2/programa/17': event,
+        '/wp-json/wp/v2/spektakli/21': { id:21,title:{rendered:'Спектакъл'}, acf:{related_programa:[17,18]} },
+      };
+      if (!(pathname in rows)) return route.abort();
+      if (pathname === '/wp-json/wp/v2/programa') await programmeGate;
+      return route.fulfill({ json: rows[pathname], headers: { 'Access-Control-Allow-Origin': '*' } });
+    });
     const home = await page.goto(origin + mount, {waitUntil:'load'});
     assert.equal(home.status(),200);
+    const skeleton = page.locator('[data-program] .kt-loading-image').first();
+    await skeleton.waitFor();
+    assert.equal(await skeleton.evaluate(node => getComputedStyle(node).animationName),'none');
+    releaseProgramme();
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
     const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
     assert.equal(scope,origin+mount);
@@ -64,6 +92,22 @@ const server = createServer(async (req,res) => {
     assert.equal(await page.locator('#site-theme').inputValue(),'dark');
     await page.locator('#site-theme').selectOption('light');
     assert.ok(await page.locator('.kt-brand-light').isVisible());
+    const cards = page.locator('.kt-event-card');
+    await cards.nth(2).waitFor();
+    assert.equal(await cards.count(),3);
+    assert.match(await cards.nth(0).innerText(), /11:00/);
+    assert.equal(await cards.nth(0).getByRole('link',{name:'Купи билет'}).getAttribute('href'), checkout);
+    assert.match(await cards.nth(1).innerText(), /12:30[\s\S]*Проверете на каса/);
+    assert.match(await cards.nth(2).innerText(), /Отменено/);
+    assert.equal(await page.getByRole('link',{name:'Купи билет'}).count(),1);
+    await page.goto(origin + mount + 'спектакли/детайли/?id=21');
+    const slots = page.locator('.kt-date-slot');
+    await slots.nth(2).waitFor();
+    assert.equal(await page.getByRole('link',{name:'Купи билет'}).count(),1);
+    assert.match(await slots.nth(1).innerText(), /12:30[\s\S]*Проверете на каса/);
+    await page.goto(origin + mount + 'програма/представление/?id=17');
+    await slots.nth(1).waitFor();
+    assert.equal(await page.getByRole('link',{name:'Купи билет'}).count(),1);
     await page.context().setOffline(true);
     const offline = await page.goto(origin+programme);
     assert.equal(offline.status(),503);
@@ -72,7 +116,7 @@ const server = createServer(async (req,res) => {
     assert.equal(await page.getByText('Купи билет').count(),0);
     await page.context().setOffline(false);
     assert.equal((await page.goto(origin+programme)).status(),200);
-    console.log('Chromium 320/390/1280 px: worker, routes, Akrobat, drawer focus, themes, and offline fallback passed.');
+    console.log('Chromium 320/390/1280 px: worker, routes, Akrobat, drawer focus, themes, independent ticket slots, and offline fallback passed.');
   } finally {
     await browser.close();
     server.close();

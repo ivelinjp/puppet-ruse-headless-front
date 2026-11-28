@@ -1,9 +1,9 @@
 import { appPath } from '../lib/app-path';
 import DOMPurify from 'dompurify';
-import { normalizePerformance, sofiaToday, type Performance } from '../lib/program';
+import { normalizePerformance, sofiaToday } from '../lib/program';
 import { sitePages } from '../lib/site-pages';
 import { createDateSlot } from './program';
-import { currentTicketState, ticketState } from '../lib/tickets';
+import { performanceSlots } from '../lib/tickets';
 
 const origin = 'https://staging1.ijpweb.eu';
 const resources = ['programa', 'spektakli', 'posts', 'ekip', 'sponsors'] as const;
@@ -165,7 +165,8 @@ export function initSiteFeeds(): void {
     const load = async () => {
       const sequence = ++requestSequence;
       target.setAttribute('aria-busy', 'true');
-      target.replaceChildren(node('p', 'kt-program-message', 'Зареждаме съдържанието…'));
+      target.querySelectorAll<HTMLButtonElement>('.kt-pagination button').forEach(button => { button.disabled = true; });
+      if (!target.firstElementChild) target.append(node('p', 'kt-program-message', 'Зареждаме съдържанието…'));
       try {
         await setup();
         const params: Record<string, string> = { per_page: String(limit), page: String(page), _embed: 'wp:featuredmedia', _fields: 'id,title,excerpt,date,link,featured_media,_links,_embedded' };
@@ -284,13 +285,14 @@ export function initSiteDetails(): void {
       if (resource === 'programa') {
         const event = normalizePerformance(row);
         if (event) {
-          const date = new Date(`${event.date}T12:00:00Z`);
-          const label = new Intl.DateTimeFormat('bg-BG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
-          content.append(node('p', 'kt-event-detail-date', `${label}${event.time ? ` · ${event.time} ч.` : ''}`));
+          const slots = node('ul', 'kt-date-slot-list');
+          for (const slot of performanceSlots(event, object(row.acf))) {
+            slots.append(createDateSlot(slot, undefined, undefined, slot.ticket));
+          }
+          content.append(slots);
         }
         const note = object(row.acf).event_subheading;
         if (typeof note === 'string' && note) content.append(safeRich(note));
-        content.append(node('p', 'kt-data-note', 'Информацията за билетите трябва да бъде потвърдена от театъра.'));
         const source = safeUrl(row.link, false);
         if (source) { const link = node('a', 'kt-text-link', 'Оригинална страница на представлението'); link.href = source; content.append(link); }
       } else {
@@ -341,15 +343,20 @@ export function initSiteDetails(): void {
             try {
               const response = await get('programa', { include: related.join(','), per_page: '100', _fields: 'id,title,acf' });
               if (!Array.isArray(response.data)) throw new Error('Related programme unavailable');
-              const performances = response.data.map(value => {
-                const event = normalizePerformance(value), acf = object(object(value).acf);
-                return event ? { event, acf, note: typeof acf.event_subheading === 'string' ? plain(acf.event_subheading.replace(/<br\s*\/?\s*>/gi, ' ')) : '' } : null;
-              }).filter((value): value is { event: Performance; acf: Row; note: string } => value !== null)
-                .filter(({ event }) => event.date >= sofiaToday())
-                .sort((a, b) => a.event.date.localeCompare(b.event.date) || (a.event.time ?? '99:99').localeCompare(b.event.time ?? '99:99'));
+              const today = sofiaToday();
+              const performances = response.data.flatMap(value => {
+                const event = normalizePerformance(value);
+                if (!event || event.date < today) return [];
+                const acf = object(object(value).acf);
+                const note = typeof acf.event_subheading === 'string' ? plain(acf.event_subheading.replace(/<br\s*\/?\s*>/gi, ' ')) : '';
+                return performanceSlots(event, acf).map(slot => ({ slot, note }));
+              }).sort((a, b) => a.slot.date.localeCompare(b.slot.date)
+                || (a.slot.time ?? '99:99').localeCompare(b.slot.time ?? '99:99'));
               if (performances.length) {
                 const list = node('ul', 'kt-date-slot-list');
-                for (const { event, note, acf } of performances) { const match = typeof acf.event_extra_time === 'string' ? /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(acf.event_extra_time) : null; const extra = match && Number(match[1]) < 24 && Number(match[2]) < 60 ? match[1] + ':' + match[2] : undefined; list.append(createDateSlot(event, appPath(`/програма/представление/?id=${event.id}`), note, currentTicketState(ticketState(acf), event.date, event.time, extra), extra)); }
+                for (const { slot, note } of performances) {
+                  list.append(createDateSlot(slot, appPath(`/програма/представление/?id=${slot.id}`), note, slot.ticket));
+                }
                 section.append(list);
               } else section.append(node('p', '', 'Няма обявени предстоящи представления.'));
             } catch { section.append(node('p', '', 'Датите временно не могат да бъдат заредени.')); }

@@ -1,9 +1,9 @@
 import { appPath } from '../lib/app-path';
 import { normalizePerformance, sofiaToday, type Performance } from '../lib/program';
-import { currentTicketState, ticketState, type TicketState } from '../lib/tickets';
+import { performanceSlots, type TicketState } from '../lib/tickets';
 
 const origin = 'https://staging1.ijpweb.eu';
-interface SitePerformance extends Performance { posterId: number | null; note: string; poster?: string; ticket?: TicketState; extraTime?: string }
+interface SitePerformance extends Performance { posterId: number | null; note: string; poster?: string; ticket?: TicketState }
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -30,7 +30,9 @@ async function loadProgram(imageLimit?: number): Promise<{ performances: SitePer
       const event = normalizePerformance(row);
       if (!event) { skipped++; continue; }
       const raw = row as Record<string, unknown>, acf = raw.acf as Record<string, unknown>;
-      performances.push({ ...event, extraTime: typeof acf.event_extra_time === 'string' && /^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(acf.event_extra_time) ? acf.event_extra_time.slice(0, 5) : undefined, ticket: currentTicketState(ticketState(acf), event.date, event.time, typeof acf.event_extra_time === 'string' && /^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(acf.event_extra_time) ? acf.event_extra_time.slice(0, 5) : undefined), posterId: typeof raw.featured_media === 'number' && raw.featured_media > 0 ? raw.featured_media : null, note: typeof acf.event_subheading === 'string' ? plainTitle(acf.event_subheading.replace(/<br\s*\/?\s*>/gi, ' ')) : '' });
+      const posterId = typeof raw.featured_media === 'number' && raw.featured_media > 0 ? raw.featured_media : null;
+      const note = typeof acf.event_subheading === 'string' ? plainTitle(acf.event_subheading.replace(/<br\s*\/?\s*>/gi, ' ')) : '';
+      for (const slot of performanceSlots(event, acf)) performances.push({ ...slot, posterId, note });
     }
     const pages = Number(response.headers.get('X-WP-TotalPages'));
     if (data.length < 100 || (Number.isInteger(pages) && pages > 0 && page >= pages)) break;
@@ -61,7 +63,12 @@ async function loadProgram(imageLimit?: number): Promise<{ performances: SitePer
 }
 export function createTicketAction(state: TicketState, showUnknown = false): HTMLElement | null {
   if (state.kind === 'online') { const link = element('a', 'kt-ticket-action', 'Купи билет'); link.href = state.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; return link; }
-  const label = state.kind === 'past' ? 'Минало представление' : state.kind === 'sold' ? 'Разпродадено' : state.kind === 'office' ? 'Билети на касата' : showUnknown ? 'Проверете на каса' : '';
+  const labels = {
+    past: 'Минало представление', sold: 'Разпродадено', office: 'Билети на касата',
+    closed: 'Продажбата е затворена', cancelled: 'Отменено', rescheduling: 'Предстои пренасрочване',
+    unknown: showUnknown ? 'Проверете на каса' : '',
+  };
+  const label = labels[state.kind];
   return label ? element('span', 'kt-ticket-state', label) : null;
 }
 export function createEventCard(event: Performance | SitePerformance, href?: string): HTMLLIElement {
@@ -75,7 +82,7 @@ export function createEventCard(event: Performance | SitePerformance, href?: str
   const details = element('div', 'kt-event-details'), heading = element('h3', 'kt-event-title');
   const dateTime = element('div', 'kt-event-datetime');
   dateTime.append(dateEl);
-  if (event.time) dateTime.append(element('span', 'kt-event-time', `от ${event.time} ч.${data.extraTime ? ` · ${data.extraTime} ч.` : ''}`));
+  if (event.time) dateTime.append(element('span', 'kt-event-time', `от ${event.time} ч.`));
   details.append(dateTime);
   if (href) { const link = element('a', '', plainTitle(event.title)); link.href = href; heading.append(link); }
   else heading.textContent = plainTitle(event.title);
@@ -83,7 +90,7 @@ export function createEventCard(event: Performance | SitePerformance, href?: str
   if (data.note) details.append(element('p', 'kt-event-note', data.note));
   const actions = element('div', 'kt-event-actions');
   if (href) { const more = element('a', 'kt-event-more', 'Виж повече'); more.href = href; more.setAttribute('aria-label', `Виж повече за ${plainTitle(event.title)}, ${dateText}${event.time ? `, ${event.time} ч.` : ''}`); actions.append(more); }
-  if (data.ticket) { const ticket = createTicketAction(data.ticket); if (ticket) actions.append(ticket); }
+  if (data.ticket) { const ticket = createTicketAction(data.ticket, true); if (ticket) actions.append(ticket); }
   if (actions.children.length) details.append(actions);
   item.append(details);
   return item;
@@ -101,7 +108,7 @@ export function createDayHeading(isoDate: string, count: number): HTMLElement {
   section.append(badge, info); return section;
 }
 /** Compact date row shared by production details and the component catalogue. */
-export function createDateSlot(event: Performance, href?: string, note?: string, ticket?: TicketState, extraTime?: string): HTMLLIElement {
+export function createDateSlot(event: Performance, href?: string, note?: string, ticket?: TicketState): HTMLLIElement {
   const item = element('li', 'kt-date-slot');
   const info = element('div', 'kt-date-slot-info');
   const date = new Date(`${event.date}T12:00:00Z`);
@@ -112,7 +119,7 @@ export function createDateSlot(event: Performance, href?: string, note?: string,
   const label = element('span', 'kt-date-slot-label');
   label.append(element('strong', '', part('month')), element('span', '', part('weekday')));
   dateEl.append(element('span', 'kt-date-slot-day', part('day')), label); info.append(dateEl);
-  if (event.time) { const time = element('p', 'kt-date-slot-time', 'от '), value = element('time', '', event.time); value.dateTime = event.time; time.append(value, document.createTextNode(' ч.')); if (extraTime) { const extra = element('time', '', extraTime); extra.dateTime = extraTime; time.append(document.createTextNode(' · '), extra, document.createTextNode(' ч.')); } info.append(time); }
+  if (event.time) { const time = element('p', 'kt-date-slot-time', 'от '), value = element('time', '', event.time); value.dateTime = event.time; time.append(value, document.createTextNode(' ч.')); info.append(time); }
   item.append(info);
   if (href) { const link = element('a', 'kt-date-slot-link', 'Виж повече'); link.href = href; item.append(link); }
   if (ticket) { const action = createTicketAction(ticket, true); if (action) item.append(action); }
