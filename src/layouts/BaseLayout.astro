@@ -5,8 +5,8 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import MobileNavigation from '../components/MobileNavigation.astro';
 import { appPath } from '../lib/app-path';
-interface Props { title: string }
-const { title } = Astro.props;
+interface Props { title: string; showFriends?: boolean }
+const { title, showFriends = true } = Astro.props;
 ---
 <!doctype html>
 <html lang="bg-BG">
@@ -41,7 +41,7 @@ const { title } = Astro.props;
     <a class="kt-skip" href="#main">Към съдържанието</a>
     <SiteHeader />
     <main id="main"><slot /></main>
-    <SiteFooter />
+    <SiteFooter showFriends={showFriends} />
     <MobileNavigation />
   </body>
 </html>
