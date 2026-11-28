@@ -1,8 +1,8 @@
 ---
-import LoadingState from '../components/LoadingState.astro';
+import { appPath } from '../lib/app-path';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProgramHero from '../components/ProgramHero.astro';
-import ProgramFilters from '../components/ProgramFilters.astro';
+import ProgramNotice from '../components/ProgramNotice.astro';
 import { sitePages, type SitePage } from '../lib/site-pages';
 
 export function getStaticPaths() {
@@ -10,29 +10,11 @@ export function getStaticPaths() {
 }
 interface Props { page: SitePage }
 const { page } = Astro.props;
-const original = page.pageId ? `https://staging1.ijpweb.eu/?page_id=${page.pageId}` : `https://staging1.ijpweb.eu/${page.path}/`;
 ---
-<BaseLayout title={page.title}>
-  <div class:list={['kt-page-surface', { 'kt-page-surface--history': page.path === 'за-нас/история' }]}>
-  <ProgramHero title={page.title} description={page.path === 'за-нас/история' ? '' : page.lead} history={page.path === 'за-нас/история'} />
+<BaseLayout title={page.title} description={page.lead}>
+  <ProgramHero title={page.title} description={page.lead} />
   <section class="kt-section kt-container" aria-label={page.title}>
-    {page.kind === 'program' && <><ProgramFilters /><h2 class="kt-page-heading">Предстоящи събития</h2><div data-program data-group-months="true" aria-live="polite" aria-busy="true"><LoadingState message="Зареждаме програмата…" /></div></>}
-    {page.kind === 'collection' && <>{page.resource === 'posts' && <form class="kt-search" data-site-search><label class="kt-visually-hidden" for="news-search">Търсене в новините</label><input id="news-search" type="search" name="search" placeholder="Какво търсите..." /><button type="submit">Търсене</button></form>}{page.resource === 'spektakli' && <div data-production-filters></div>}<div data-site-feed data-resource={page.resource} data-limit="12" data-pagination="true" data-current-season={page.resource === 'spektakli' ? 'true' : undefined} aria-live="polite"><LoadingState message="Зареждаме съдържанието…" /></div></>}
-    {page.kind === 'editorial' && <div class="kt-editorial" data-site-page={page.pageId} aria-live="polite"><LoadingState message="Зареждаме съдържанието…" /></div>}
-    {page.kind === 'videos' && <div data-site-videos aria-live="polite"><LoadingState message="Зареждаме видеата…" /></div>}
-    {page.kind === 'detail' && <div data-site-detail={page.resource} aria-live="polite"><LoadingState message="Зареждаме съдържанието…" /></div>}
-    <noscript><p>За съдържанието от WordPress е необходим JavaScript. <a href={original}>Отворете оригиналната страница в staging</a>.</p></noscript>
+    {page.kind === 'listing' ? <div class="kt-content-grid">{[1, 2, 3].map(number => <article class="kt-content-card"><div class="kt-card-placeholder" aria-hidden="true">✳</div><div class="kt-card-body"><span class="kt-card-meta">Демонстрационен запис {number}</span><h2 class="kt-card-title"><a href={appPath('/ui/components/')}>{page.title} — пример {number}</a></h2><p class="kt-card-excerpt">Статичен fixture за преглед на карта, текст и адаптивно оформление.</p></div></article>)}</div> : <div class="kt-editorial"><h2>Съдържание на страницата</h2><p>Това е статичен Astro шаблон с демонстрационен текст. Заменете го със съдържание чрез компоненти или собствени данни.</p></div>}
+    <div class="kt-home-section"><ProgramNotice title="Статичен шаблон" message="Няма заявка към CMS или външен API." /></div>
   </section>
-  </div>
 </BaseLayout>
-<script>
-  import { initProgram } from '../scripts/program';
-  import { initGallery } from '../scripts/gallery';
-  import { initSiteFeeds, initSitePages, initSiteDetails, initSiteVideos } from '../scripts/site-content';
-  initGallery();
-  initProgram();
-  initSiteFeeds();
-  initSitePages();
-  initSiteDetails();
-  initSiteVideos();
-</script>

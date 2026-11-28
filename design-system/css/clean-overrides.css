@@ -1,0 +1,10 @@
+/* Local, replaceable demo imagery: the foundation must not depend on staging assets. */
+.kt-home-shortcut--program { background: linear-gradient(135deg, #ff6026, #cf0067 75%); }
+.kt-home-shortcut--tickets { background: linear-gradient(135deg, #26b3ff, #8a00db 95%); }
+.kt-home-shortcut--office { background: linear-gradient(135deg, #ff8626, #ff0101); }
+.kt-home-shortcut--program::before, .kt-home-shortcut--tickets::before, .kt-home-shortcut--office::before { content: '✳'; align-self: flex-start; font-size: 2rem; opacity: .8; }
+.kt-footer-wordmark { display: inline-block; color: inherit; font-size: 1.4rem; line-height: 1.2; text-decoration: none; }
+.kt-footer-wordmark strong { color: var(--kt-brand-yellow); }
+.kt-friends-list { align-items: center; }
+.kt-friends-list span { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .5rem .85rem; border-radius: var(--kt-radius); background: #fff; font-weight: 800; }
+.kt-catalog .kt-hero { margin-block: 1.25rem; }

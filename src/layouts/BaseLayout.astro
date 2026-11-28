@@ -1,40 +1,36 @@
 ---
 import '../../design-system/css/site.css';
 import '../../design-system/css/site-pages.css';
+import '../../design-system/css/clean-overrides.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import MobileNavigation from '../components/MobileNavigation.astro';
-import { appPath } from '../lib/app-path';
-interface Props { title: string; showFriends?: boolean }
-const { title, showFriends = true } = Astro.props;
+
+interface Props {
+  title: string;
+  description?: string;
+  showFriends?: boolean;
+}
+const { title, description = 'Демонстрационна Astro основа за Puppetruse Design System.', showFriends = true } = Astro.props;
 ---
 <!doctype html>
-<html lang="bg-BG">
+<html lang="bg-BG" data-theme="light">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="robots" content="noindex, nofollow" />
-    <link rel="manifest" href={appPath('/manifest.webmanifest')} />
-    <link rel="apple-touch-icon" href={appPath('/assets/icons/icon-192.png')} />
-    <link rel="icon" type="image/svg+xml" href={appPath('/assets/logos/logo-KT-Ruse-no-text.svg')} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/assets/logos/logo-KT-Ruse-no-text.svg" />
+    <title>{title} | Puppetruse</title>
     <script is:inline>
-      let theme;
-      try { theme = localStorage.getItem('puppetruse-theme'); } catch {}
+      let theme = 'auto';
+      try { theme = localStorage.getItem('puppetruse-theme') || 'auto'; } catch {}
       document.documentElement.dataset.theme = theme === 'dark' ||
         (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
     </script>
-    <title>{title} | Куклен театър – Русе</title>
     <script>
       import { initTheme } from '../scripts/theme';
       initTheme();
-    </script>
-    <script>
-      import { appPath } from '../lib/app-path';
-      if ('serviceWorker' in navigator && window.isSecureContext) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register(appPath('/worker.js')).catch(() => {});
-        }, { once: true });
-      }
     </script>
   </head>
   <body>
@@ -45,4 +41,3 @@ const { title, showFriends = true } = Astro.props;
     <MobileNavigation />
   </body>
 </html>
-
