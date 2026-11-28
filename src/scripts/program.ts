@@ -1,3 +1,4 @@
+import { appPath } from '../lib/app-path';
 import { normalizePerformance, sofiaToday, type Performance } from '../lib/program';
 import { currentTicketState, ticketState, type TicketState } from '../lib/tickets';
 
@@ -155,12 +156,12 @@ export async function initProgram(): Promise<void> {
           }
           const group = element('section', 'kt-day-group'); group.append(createDayHeading(date, events.length));
           const list = element('ul', 'kt-event-list');
-          for (const event of events) list.append(createEventCard(event, `/програма/представление/?id=${event.id}`));
+          for (const event of events) list.append(createEventCard(event, appPath(`/програма/представление/?id=${event.id}`)));
           group.append(list); root.append(group);
         }
       } else {
         const list = element('ul', 'kt-event-list');
-        for (const event of visible) list.append(createEventCard(event, `/програма/представление/?id=${event.id}`));
+        for (const event of visible) list.append(createEventCard(event, appPath(`/програма/представление/?id=${event.id}`)));
         root.append(list);
       }
     }

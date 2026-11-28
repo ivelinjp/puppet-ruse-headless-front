@@ -1,44 +1,45 @@
 ---
+import { appPath } from '../lib/app-path';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeShortcut from '../components/HomeShortcut.astro';
 ---
 <BaseLayout title="Начало">
   <section class="kt-welcome" aria-labelledby="welcome-title">
     <img class="kt-welcome-image" src="https://staging1.ijpweb.eu/wp-content/uploads/2023/08/mecho-puh-new-3.jpg.webp" alt="" fetchpriority="high" />
-    <div class="kt-container kt-welcome-inner"><p class="kt-welcome-eyebrow">Добре дошли в Куклен театър – Русе</p><h1 id="welcome-title">Тук започват <span>хубавите истории.</span></h1><p>Изберете спектакъл, открийте удобна дата и споделете нещо специално с любимите си хора.</p><a class="kt-welcome-button" href="/програма/">Вижте програмата</a></div>
+    <div class="kt-container kt-welcome-inner"><p class="kt-welcome-eyebrow">Добре дошли в Куклен театър – Русе</p><h1 id="welcome-title">Тук започват <span>хубавите истории.</span></h1><p>Изберете спектакъл, открийте удобна дата и споделете нещо специално с любимите си хора.</p><a class="kt-welcome-button" href={appPath('/програма/')}>Вижте програмата</a></div>
   </section>
   <section class="kt-home-intro">
     <div class="kt-container">
       <h2>Добре дошли<br />в Куклен театър – Русе!</h2>
       <div class="kt-home-shortcuts">
-        <HomeShortcut variant="program" href="/програма/" title="Месечна програма" description="Виж тук »" />
-        <HomeShortcut variant="tickets" href="/билети/" title="Билети за театър" description="Виж тук »" />
-        <HomeShortcut variant="office" href="/контакти/" title="Билетна каса" description="Контакти и работно време »" />
+        <HomeShortcut variant="program" href={appPath('/програма/')} title="Месечна програма" description="Виж тук »" />
+        <HomeShortcut variant="tickets" href={appPath('/билети/')} title="Билети за театър" description="Виж тук »" />
+        <HomeShortcut variant="office" href={appPath('/контакти/')} title="Билетна каса" description="Контакти и работно време »" />
       </div>
       <p class="kt-home-intro-text">В Куклен театър – Русе ще откриете богат репертоар от спектакли по любими детски приказки, вълнуващи семейни представления и впечатляващи куклени постановки за възрастна публика, които забавляват и вдъхновяват зрителите ни вече десетилетия. Създаваме вълнуващ театър за деца от 1955 година насам!</p>
-      <p class="kt-home-end"><a href="/за-нас/история/">Към нашата история »</a></p>
+      <p class="kt-home-end"><a href={appPath('/за-нас/история/')}>Към нашата история »</a></p>
     </div>
   </section>
   <section class="kt-home-section kt-home-program"><div class="kt-container">
     <h2>Предстоящо</h2><p>Независимо дали търсите забавления за децата си в Русе или качествени театрални моменти, при нас ще откриете всичко това – уют, вълшебство и радост за малки и големи.</p><div class="kt-heading-line"></div>
     <div data-program data-limit="4" aria-live="polite" aria-busy="true"><p class="kt-program-message">Зареждаме програмата…</p></div>
-    <p class="kt-home-end"><a class="kt-outline-link" href="/програма/">Вижте програмата »</a></p>
+    <p class="kt-home-end"><a class="kt-outline-link" href={appPath('/програма/')}>Вижте програмата »</a></p>
     <noscript><p>Програмата се зарежда с JavaScript. <a href="https://staging1.ijpweb.eu/програма/">Виж програмата в staging</a>.</p></noscript>
   </div></section>
   <section class="kt-home-section kt-home-news"><div class="kt-container">
     <h2>Последни новини</h2><p>Какво се случва на сцената и зад кулисите</p><div class="kt-heading-line"></div>
     <div data-site-feed data-resource="posts" data-limit="3" aria-live="polite"><p class="kt-program-message">Зареждаме новините…</p></div>
-    <p class="kt-home-end"><a class="kt-outline-link" href="/новини/">Всички новини »</a></p>
+    <p class="kt-home-end"><a class="kt-outline-link" href={appPath('/новини/')}>Всички новини »</a></p>
   </div></section>
   <section class="kt-home-section kt-home-repertoire"><div class="kt-container">
     <h2>Репертоар</h2><p>Избрани заглавия от настоящия сезон</p><div class="kt-heading-line"></div>
     <div data-site-feed data-resource="spektakli" data-limit="4" data-current-season="true" aria-live="polite"><p class="kt-program-message">Зареждаме спектаклите…</p></div>
-    <p class="kt-home-end"><a class="kt-outline-link kt-outline-link--light" href="/спектакли/">Виж всички »</a></p>
+    <p class="kt-home-end"><a class="kt-outline-link kt-outline-link--light" href={appPath('/спектакли/')}>Виж всички »</a></p>
   </div></section>
   <section class="kt-home-section kt-home-team"><div class="kt-container">
     <h2>Нашият екип</h2><div class="kt-heading-line"></div>
     <div data-site-feed data-resource="ekip" data-limit="5" aria-live="polite"><p class="kt-program-message">Зареждаме екипа…</p></div>
-    <p class="kt-home-end"><a class="kt-outline-link kt-outline-link--light" href="/екип/">Виж всички »</a></p>
+    <p class="kt-home-end"><a class="kt-outline-link kt-outline-link--light" href={appPath('/екип/')}>Виж всички »</a></p>
   </div></section>
 </BaseLayout>
 <script>

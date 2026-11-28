@@ -1,4 +1,5 @@
 ---
+import { appPath } from '../lib/app-path';
 import ProgramHero from './ProgramHero.astro';
 import ProgramNotice from './ProgramNotice.astro';
 import ProgramFilters from './ProgramFilters.astro';
@@ -32,12 +33,12 @@ import '../styles/component-catalog.css';
     <h2 id="programme-title">Програма</h2><p>Контроли, търсене, група по ден и картички с афиш или заместител.</p>
     <ProgramHero titleId="catalog-hero-title" headingLevel="h3" /><ProgramFilters idPrefix="catalog-program" />
     <div data-catalog-days></div><ul class="kt-event-list" data-catalog-events></ul>
-    <p><a class="kt-text-link" href="/програма/">Отвори програмата</a></p>
+    <p><a class="kt-text-link" href={appPath('/програма/')}>Отвори програмата</a></p>
   </section>
   <section class="kt-catalog-block" id="production" aria-labelledby="production-title">
     <h2 id="production-title">Спектакъл</h2><p>Hero с плакат, описание, екип, видео, галерия и панел с дати.</p>
-    <ProgramHero titleId="catalog-production-title" title="Мечо Пух" headingLevel="h3" /><nav class="kt-detail-actions" aria-label="Примерни действия за спектакъл"><a class="kt-ticket-action" href="#dates">Към датите</a><a class="kt-event-more" href="#demo-photos">Галерия</a><a class="kt-event-more" href="/спектакли/детайли/?id=3910">Към спектакъла</a></nav><div class="kt-catalog-cards"><article><h3>Описание и екип</h3><p>История за приятелството и хората, които я създават.</p><a class="kt-event-more" href="/спектакли/детайли/?id=3910">Към спектакъла</a></article><article><h3>Видео и галерия</h3><p>Снимки и видео от публичните данни на спектакъла.</p><div class="kt-production-gallery" id="demo-photos"><a href="https://staging1.ijpweb.eu/wp-content/uploads/2023/08/mecho-puh-photo-dimitar-mitev-_omi1067.jpg" aria-label="Примерна снимка от спектакъла"><img src="https://staging1.ijpweb.eu/wp-content/uploads/2023/08/mecho-puh-photo-dimitar-mitev-_omi1067-300x202.jpg" alt="" width="300" height="202" loading="lazy" /></a></div><a class="kt-event-more" href="/видео/">Към видеата</a></article></div>
-    <div class="kt-catalog-grid"><HomeShortcut href="/програма/" title="Месечна програма" description="Виж програмата" variant="program" /></div>
+    <ProgramHero titleId="catalog-production-title" title="Мечо Пух" headingLevel="h3" /><nav class="kt-detail-actions" aria-label="Примерни действия за спектакъл"><a class="kt-ticket-action" href="#dates">Към датите</a><a class="kt-event-more" href="#demo-photos">Галерия</a><a class="kt-event-more" href={appPath('/спектакли/детайли/?id=3910')}>Към спектакъла</a></nav><div class="kt-catalog-cards"><article><h3>Описание и екип</h3><p>История за приятелството и хората, които я създават.</p><a class="kt-event-more" href={appPath('/спектакли/детайли/?id=3910')}>Към спектакъла</a></article><article><h3>Видео и галерия</h3><p>Снимки и видео от публичните данни на спектакъла.</p><div class="kt-production-gallery" id="demo-photos"><a href="https://staging1.ijpweb.eu/wp-content/uploads/2023/08/mecho-puh-photo-dimitar-mitev-_omi1067.jpg" aria-label="Примерна снимка от спектакъла"><img src="https://staging1.ijpweb.eu/wp-content/uploads/2023/08/mecho-puh-photo-dimitar-mitev-_omi1067-300x202.jpg" alt="" width="300" height="202" loading="lazy" /></a></div><a class="kt-event-more" href={appPath('/видео/')}>Към видеата</a></article></div>
+    <div class="kt-catalog-grid"><HomeShortcut href={appPath('/програма/')} title="Месечна програма" description="Виж програмата" variant="program" /></div>
   </section>
   <section class="kt-catalog-block" id="dates" aria-labelledby="dates-title">
     <h2 id="dates-title">Дати и билети</h2><p>Демонстрация на връзка, разпродадено, билети на каса, непотвърдена връзка и минало представление. Данните тук са примерни.</p>
@@ -47,13 +48,13 @@ import '../styles/component-catalog.css';
   <section class="kt-catalog-block" id="personal-news" aria-labelledby="personal-title">
     <h2 id="personal-title">Лични списъци и новини</h2><p>Пример за личен списък и картички за новини и спектакли. Личните списъци още не са свързани в сайта.</p>
     <div class="kt-catalog-cards"><article><h3>Моят театър</h3><p>Следваща дата · 2 декември, 18:00 ч.</p><button type="button" class="kt-event-more" disabled>Премахни от списъка</button></article><article><h3>Новини</h3><div data-catalog-news></div></article><article><h3>Спектакли</h3><div data-catalog-production></div></article></div>
-    <p><a class="kt-text-link" href="/новини/">Отвори новините</a> · <a class="kt-text-link" href="/спектакли/">Отвори спектаклите</a></p>
+    <p><a class="kt-text-link" href={appPath('/новини/')}>Отвори новините</a> · <a class="kt-text-link" href={appPath('/спектакли/')}>Отвори спектаклите</a></p>
   </section>
   <section class="kt-catalog-block" id="states" aria-labelledby="states-title">
     <h2 id="states-title">Състояния</h2><div class="kt-catalog-cards"><article class="kt-program-message"><h3>Няма представления за този избор</h3><p>Разгледайте всички обявени дати.</p></article><article class="kt-program-message"><h3>Данните не се заредиха</h3><p>Проверете връзката и опитайте отново.</p></article><article class="kt-program-message"><h3>Все още нямате гледани спектакли</h3><p>Примерно празно състояние на личен списък.</p></article><article class="kt-program-message"><h3>Няма връзка с интернет</h3><p>Свържете се с интернет за актуалната програма.</p></article></div>
     <ProgramNotice title="Важна информация" message="Това е пример за съобщение към посетителите." />
   </section>
-  <p class="kt-catalog-note">Примерите са демонстрационни. <a href="/html/program-notice.html">Самостоятелен HTML пример</a></p>
+  <p class="kt-catalog-note">Примерите са демонстрационни. <a href={appPath('/html/program-notice.html')}>Самостоятелен HTML пример</a></p>
 </section>
 <script>
   import { createDateSlot, createDayHeading, createEventCard } from '../scripts/program';

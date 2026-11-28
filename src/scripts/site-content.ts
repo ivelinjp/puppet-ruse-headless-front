@@ -1,3 +1,4 @@
+import { appPath } from '../lib/app-path';
 import DOMPurify from 'dompurify';
 import { normalizePerformance, sofiaToday, type Performance } from '../lib/program';
 import { sitePages } from '../lib/site-pages';
@@ -68,8 +69,8 @@ function safeRich(html: string): DocumentFragment {
       const parsed = new URL(url);
       let path = parsed.pathname;
       try { path = decodeURIComponent(path); } catch { /* Keep original encoded path. */ }
-      const known = path === '/' || sitePages.some(page => `/${page.path}/` === path);
-      link.href = parsed.origin === origin && known && !parsed.search ? path + parsed.hash : url;
+      const known = path === '/' ? '/' : sitePages.find(page => `/${page.path}/` === path);
+      link.href = parsed.origin === origin && known && !parsed.search ? appPath(known === '/' ? `/${parsed.hash}` : `/${known.path}/${parsed.hash}`) : url;
       if (/^https?:/.test(url)) link.rel = 'noopener noreferrer';
     } else link.removeAttribute('href');
   });
@@ -107,7 +108,7 @@ export function createContentCard(row: Row, resource: Resource): HTMLElement | n
   const heading = node('h3', 'kt-card-title');
   const a = node('a', '', title);
   const detailPaths: Record<Resource, string> = { posts: 'новини/статия', spektakli: 'спектакли/детайли', ekip: 'екип/профил', sponsors: 'sponsors/партньор', programa: 'програма/представление' };
-  a.href = `/${detailPaths[resource]}/?id=${row.id}`;
+  a.href = appPath(`/${detailPaths[resource]}/?id=${row.id}`);
   heading.append(a); body.append(heading);
   const excerpt = plain(rendered(row.excerpt));
   if (excerpt) body.append(node('p', 'kt-card-excerpt', excerpt.length > 180 ? excerpt.slice(0, 177).trimEnd() + '…' : excerpt));
@@ -348,7 +349,7 @@ export function initSiteDetails(): void {
                 .sort((a, b) => a.event.date.localeCompare(b.event.date) || (a.event.time ?? '99:99').localeCompare(b.event.time ?? '99:99'));
               if (performances.length) {
                 const list = node('ul', 'kt-date-slot-list');
-                for (const { event, note, acf } of performances) { const match = typeof acf.event_extra_time === 'string' ? /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(acf.event_extra_time) : null; const extra = match && Number(match[1]) < 24 && Number(match[2]) < 60 ? match[1] + ':' + match[2] : undefined; list.append(createDateSlot(event, `/програма/представление/?id=${event.id}`, note, currentTicketState(ticketState(acf), event.date, event.time, extra), extra)); }
+                for (const { event, note, acf } of performances) { const match = typeof acf.event_extra_time === 'string' ? /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(acf.event_extra_time) : null; const extra = match && Number(match[1]) < 24 && Number(match[2]) < 60 ? match[1] + ':' + match[2] : undefined; list.append(createDateSlot(event, appPath(`/програма/представление/?id=${event.id}`), note, currentTicketState(ticketState(acf), event.date, event.time, extra), extra)); }
                 section.append(list);
               } else section.append(node('p', '', 'Няма обявени предстоящи представления.'));
             } catch { section.append(node('p', '', 'Датите временно не могат да бъдат заредени.')); }
@@ -357,8 +358,8 @@ export function initSiteDetails(): void {
         }
       }
       if (!content.textContent?.trim()) content.append(node('p', 'kt-program-message', 'Няма наличен текст.'));
-      const backLinks: Record<Resource, [string, string]> = { posts: ['Към всички новини', '/новини/'], spektakli: ['Към всички спектакли', '/спектакли/'], programa: ['Към програмата', '/програма/'], ekip: ['Към екипа', '/екип/'], sponsors: ['Към партньорите', '/sponsors/'] };
-      const back = node('a', 'kt-text-link', backLinks[resource][0]); back.href = backLinks[resource][1];
+      const backLinks: Record<Resource, [string, `/${string}`]> = { posts: ['Към всички новини', '/новини/'], spektakli: ['Към всички спектакли', '/спектакли/'], programa: ['Към програмата', '/програма/'], ekip: ['Към екипа', '/екип/'], sponsors: ['Към партньорите', '/sponsors/'] };
+      const back = node('a', 'kt-text-link', backLinks[resource][0]); back.href = appPath(backLinks[resource][1]);
       if (resource === 'spektakli') {
         const layout = node('div', 'kt-production-layout'), controls = node('nav', 'kt-detail-actions');
         controls.setAttribute('aria-label', 'Действия за спектакъла');
